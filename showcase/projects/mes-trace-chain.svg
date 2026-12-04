@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" width="480" height="270" font-family="'JetBrains Mono', Consolas, monospace">
+  <rect width="480" height="270" fill="#f3ebdd"/>
+  <text x="16" y="20" font-family="'Noto Serif SC', Georgia, serif" font-size="14" font-weight="700" fill="#1b1813">追溯是链：一个 SN 的八段事件边</text>
+  <text x="16" y="34" font-size="8" fill="#7b7060">重庆超力 · 渝北工厂 / 18 工位 19 道工序 · 事件边只增不改</text>
+
+  <g font-size="9" fill="#1b1813">
+    <rect x="16" y="44" width="100" height="26" fill="#fbf6ea" stroke="#b7a78c"/>
+    <text x="66" y="61" text-anchor="middle">物料批</text>
+    <rect x="126" y="44" width="100" height="26" fill="#fbf6ea" stroke="#b7a78c"/>
+    <text x="176" y="61" text-anchor="middle">工单</text>
+    <rect x="236" y="44" width="100" height="26" fill="#fbf6ea" stroke="#b7a78c"/>
+    <text x="286" y="61" text-anchor="middle">投料</text>
+    <rect x="346" y="44" width="110" height="26" fill="#fbf6ea" stroke="#b23a2a"/>
+    <text x="401" y="61" text-anchor="middle">执行 / PLC</text>
+
+    <rect x="16" y="86" width="100" height="26" fill="#fbf6ea" stroke="#b7a78c"/>
+    <text x="66" y="103" text-anchor="middle">检验</text>
+    <rect x="126" y="86" width="100" height="26" fill="#fbf6ea" stroke="#b7a78c"/>
+    <text x="176" y="103" text-anchor="middle">成品批</text>
+    <rect x="236" y="86" width="100" height="26" fill="#fbf6ea" stroke="#b7a78c"/>
+    <text x="286" y="103" text-anchor="middle">入库</text>
+    <rect x="346" y="86" width="110" height="26" fill="#fbf6ea" stroke="#b7a78c"/>
+    <text x="401" y="103" text-anchor="middle">出货</text>
+  </g>
+
+  <g stroke="#b7a78c" stroke-width="1" fill="none">
+    <path d="M116 57 H126"/><path d="M226 57 H236"/><path d="M336 57 H346"/>
+    <path d="M401 70 V78 H66 V86"/>
+    <path d="M116 99 H126"/><path d="M226 99 H236"/><path d="M336 99 H346"/>
+  </g>
+  <g fill="#b7a78c" font-size="7">
+    <text x="119" y="54">▸</text><text x="229" y="54">▸</text><text x="339" y="54">▸</text>
+    <text x="114" y="96">▸</text><text x="224" y="96">▸</text><text x="334" y="96">▸</text>
+    <text x="62" y="82">▾</text>
+  </g>
+
+  <text x="16" y="126" font-size="8" fill="#7b7060">三个入口码，同一条链</text>
+  <g font-size="8.5">
+    <rect x="16" y="132" width="130" height="22" fill="#b23a2a"/>
+    <text x="81" y="147" text-anchor="middle" fill="#fbf6ea">SN 主码 · 1 SN = 1 件</text>
+    <rect x="154" y="132" width="120" height="22" fill="#fbf6ea" stroke="#b7a78c"/>
+    <text x="214" y="147" text-anchor="middle" fill="#1b1813">客户码 · 必填</text>
+    <rect x="282" y="132" width="182" height="22" fill="#fbf6ea" stroke="#b7a78c"/>
+    <text x="373" y="147" text-anchor="middle" fill="#1b1813">采集码 · PLC 上报</text>
+  </g>
+
+  <rect x="16" y="164" width="448" height="46" fill="none" stroke="#1b1813"/>
+  <text x="26" y="181" font-size="9" fill="#1b1813">mes_trace_event · 事件边只增不改 · 正反向 BFS</text>
+  <text x="26" y="194" font-size="8" fill="#4a4238">三类边分用：血缘 GENEALOGY / 状态 STATE / 历史 HISTORY</text>
+  <text x="26" y="205" font-size="8" fill="#4a4238">按工单 / SN / 工序 / 壳体码四个入口</text>
+
+  <text x="16" y="228" font-size="8" fill="#7b7060">PLC → mes_equipment_trace →（10s 同步）→ mes_trace_event</text>
+  <text x="16" y="241" font-size="8" fill="#7b7060">采集断流不回滚追溯、可重放；接错边比断链更危险。</text>
+  <text x="16" y="258" font-size="8" fill="#b23a2a">示意图 · 无客户数据</text>
+</svg>

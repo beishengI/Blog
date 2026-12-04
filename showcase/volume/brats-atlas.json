@@ -7,7 +7,7 @@
   "grid": 8,
   "tile": 128,
   "files": {
-    "intensity": "brats-intensity.jpg",
+    "intensity": "brats-intensity.webp",
     "labels": "brats-labels.png"
   },
   "sourceShape": [
@@ -18,7 +18,7 @@
   "tumorSlices": 37,
   "tumorRatio": 0.578,
   "channels": {
-    "intensity": "T1c 强度 uint8（JPEG）",
+    "intensity": "T1c 强度 uint8（WebP）",
     "labels": "标签 0/1/2/3（PNG，NEAREST）"
   },
   "labelLegend": {

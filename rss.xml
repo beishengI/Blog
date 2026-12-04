@@ -1,12 +1,35 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0">
 <channel>
-  <title>张栋栋 · 全栈开发 / AI 应用</title>
+  <title>张栋栋 · AI 产品 / 全栈开发</title>
   <link>https://beishengi.github.io/Blog</link>
-  <description>智能医学工程 2027 届。做过医学影像分割、32B 模型服务化、合同预审智能体，也把 MES 与出租车平台从旧架构迁到新架构。算法、服务、交付，一条链路亲手跑完。</description>
+  <description>智能医学工程 2027 届。先在武汉做企业系统交付：出租车平台重构迁移、重庆超力追溯 MES；2026.12 起在福鑫数科做「AI + 医疗」产品——生成式电子病历、康复治疗系统与智能预问诊。写代码，也问需求。</description>
   <language>zh-CN</language>
-  <lastBuildDate>Wed, 02 Sep 2026 00:00:00 GMT</lastBuildDate>
+  <lastBuildDate>Fri, 04 Dec 2026 00:00:00 GMT</lastBuildDate>
   <generator>张栋栋 · 读片报告</generator>
+  <item>
+    <guid isPermaLink="false">hospital-ai-requirements</guid>
+    <link>https://beishengi.github.io/Blog/posts/hospital-ai-requirements</link>
+    <title>医院需求不是一份文档：三层干系人、六类需求，和一条「不承诺准确率」的底线</title>
+    <description>转岗 AI 产品工程师的第一个月，没写多少代码。医院里的需求冲突不在功能清单上，在「谁的时间被牺牲」；生成式电子病历能承诺的是使用率与修改率，不是准确率。</description>
+    <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
+    <category>AI + 医疗</category>
+    <category>需求调研</category>
+    <category>生成式电子病历</category>
+    <category>实施交付</category>
+  </item>
+  <item>
+    <guid isPermaLink="false">mes-lowcode-demand-archaeology</guid>
+    <link>https://beishengi.github.io/Blog/posts/mes-lowcode-demand-archaeology</link>
+    <title>低代码 MES 的需求考古:7 条现场痛点、14 个补丁和一次整体下线</title>
+    <description>载体选型没确认就先做载具级追溯,19 天后整体下线。坑不在页面,在五类静默失效和一条写错的判据。</description>
+    <pubDate>Wed, 25 Nov 2026 00:00:00 GMT</pubDate>
+    <category>低代码</category>
+    <category>JeeLowCode</category>
+    <category>MES</category>
+    <category>需求变更</category>
+    <category>制造执行</category>
+  </item>
   <item>
     <guid isPermaLink="false">contract-preaudit-agent</guid>
     <link>https://beishengi.github.io/Blog/posts/contract-preaudit-agent</link>
