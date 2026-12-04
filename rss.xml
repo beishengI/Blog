@@ -10,8 +10,8 @@
   <item>
     <guid isPermaLink="false">hospital-ai-requirements</guid>
     <link>https://beishengi.github.io/Blog/posts/hospital-ai-requirements</link>
-    <title>医院需求不是一份文档：三层干系人、六类需求，和一条「不承诺准确率」的底线</title>
-    <description>转岗 AI 产品工程师的第一个月，没写多少代码。医院里的需求冲突不在功能清单上，在「谁的时间被牺牲」；生成式电子病历能承诺的是使用率与修改率，不是准确率。</description>
+    <title>先问谁签字：医院需求的三层干系人、六类需求与一条不承诺准确率的底线</title>
+    <description>转岗 AI 产品工程师的第一个月，没写多少代码。医院里的需求冲突大多不在功能清单上，而在「谁的时间被牺牲」；生成式电子病历能承诺的是使用率与修改率，不是准确率。</description>
     <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
     <category>AI + 医疗</category>
     <category>需求调研</category>
