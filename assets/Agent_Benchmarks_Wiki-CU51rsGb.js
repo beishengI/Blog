@@ -1,6 +1,10 @@
-const n=`\uFEFF# LLM Wiki — Agent 评测基准盘点(Agent Benchmarks Survey)
+const n=`# LLM Wiki — Agent 评测基准盘点(Agent Benchmarks Survey)
 
-> **文档定位**:面向 LLM wiki 知识库的评测基准全景盘点。汇总 2023-2026 年 Agent/LLM 领域的主流评测基准,按能力维度分类,给出横评对比、饱和状态判断、选型指南与 2025-2026 榜单趋势。撰写日期:2026-08-10。
+> **文档定位**:面向 LLM wiki 知识库的评测基准全景盘点。汇总 2023-2026 年 Agent/LLM 领域的主流评测基准,按能力维度分类,给出横评对比、饱和状态判断、选型指南与 2025-2026 榜单趋势。
+>
+> 标签：\`domain:eval\` ｜ \`audience:agent,developer\` ｜ \`phase:build,eval\` ｜ \`type:concept\`
+> 版本:v1.3 ｜ 资料截至 2026-08（编号复核 2026-12-14，第一批 30 条已核） ｜ 来源:arXiv 论文(编号见正文)、官方榜单仓库、项目官方文档 ｜ 撰写日期:2026-08-10
+> ⚠ 待复核:本主题属高速演进类,建议更新周期 3 个月。
 
 ---
 
@@ -123,7 +127,8 @@ Agent 评测基准分类(九大类)
 
 ### 3.2 Terminal-Bench(v1 + 2.0)
 
-> ⚠️ **勘误**:Terminal-Bench **v1 由阿里达摩院(Aliyun DAMO)发布**(arXiv:2501.14799),**v2.0 由 Scale AI 接手维护**(2025-09,无独立 arXiv)。
+> ⚠️ **编号勘误(2026-12-14 更新)**:原记载「v1=arXiv:2501.14799(阿里达摩院)、2.0 无独立 arXiv」**经 arXiv 官方 API 核实为错误**——2501.14799 的官方标题是《From clones to cm-monoids》,与 Terminal-Bench 无关。
+> Terminal-Bench 官方论文为 **arXiv:2601.11868**(提交 2026-01-17,标题《Terminal-Bench: Benchmarking Agents on Hard, Realistic Tasks in Command Line Interfaces》,Stanford / Laude Institute / Anthropic 等多机构合作),论文正文描述 **Terminal-Bench 2.0:89 个任务**。v1 的发布方与编号**待确认**(官方 API 按标题检索未找到对应论文)。
 
 - **v1**(2025-01):真实 Linux 终端环境,约 145 题(中置信);脚本 verifier 判分。
 - **v2.0**(2025-09):**约 89 个任务**(已联网核实,原"180 题"不符);配套 **Harbor** 评测框架——量化 harness 差异,证明"**评测的是系统而非模型**":同一模型配不同 harness 分数波动巨大(见 [Agent_Harness_Engineering_Wiki.md](Agent_Harness_Engineering_Wiki.md))。
@@ -420,7 +425,7 @@ Agent 评测基准分类(九大类)
 | 基准 | 类别 | 机构/时间 | arXiv/官网 | 量级 | 判分 | 2025-26 SOTA(时间点) | 主要局限 |
 |---|---|---|---|---|---|---|---|
 | SWE-bench Pro | 编码 | Scale AI 2025-09 | 2509.16941 | ~1,751 题/13 语言 | 隐藏单测 | 45-58%(2025 末,已核实:GPT-5.2 55.6%) | 约 30% 任务有缺陷 |
-| Terminal-Bench 2.0 | 编码 | tbench 2025-09 | tbench 官网(2.0 无 arXiv) | 89 任务(已核实) | 脚本 verifier | 59.3%(Opus 4.5)/54.2%(Gemini 3 Pro),2025-11 | harness 差异大 |
+| Terminal-Bench 2.0 | 编码 | tbench 2025-09 | 官方论文 arXiv:2601.11868(2026-01,修正) | 89 任务(已核实) | 脚本 verifier | 59.3%(Opus 4.5)/54.2%(Gemini 3 Pro),2025-11 | harness 差异大 |
 | LiveCodeBench | 编码 | Berkeley/MIT 2024-03 | 2403.07974 | 初始 400 题滚动 | 代码执行 | O4-mini 81.1%(2025-04) | 纯算法不测工程 |
 | τ-bench | 工具 | Sierra 2024-06 | 2406.12045 | 2 域×50 题 | LLM 用户+策略 | τ²-bench retail GPT-5 81.1%(2025-08) | 判分器偏见;领域窄 |
 | BrowseComp | 网页研究 | OpenAI 2025-04(无 arXiv) | openai.com | 1,266 题 | 黄金答案+judge | Deep Research 51.5%(2025-02);o3-pro 68%(2025-06,待核实) | 题目不公开难复现 |
@@ -553,7 +558,7 @@ Agent 评测基准分类(九大类)
 
 ### 13.3 读分警示
 
-- 2026-08 视角:SWE-bench Verified 已弃用,新报告应引用 **Pro**;GAIA 2 未发布勿引用;Terminal-Bench v1(阿里达摩院)与 2.0(Scale AI)分数不可混用;SWE-Lancer 归 OpenAI 主发布。
+- 2026-08 视角:SWE-bench Verified 已弃用,新报告应引用 **Pro**;GAIA 2 未发布勿引用;Terminal-Bench 分数不可跨版本混用(v1 归属待确认,2.0 官方论文 arXiv:2601.11868,2026-12-14 修正);SWE-Lancer 归 OpenAI 主发布。
 
 ---
 
@@ -588,11 +593,13 @@ Agent 评测基准分类(九大类)
 
 ## 15. 参考来源
 
+> **2026-12-14 抽样复核(arXiv 官方页)**:AgentDojo=2406.13352 ✅ 标题/领域吻合;ASB=2410.02644 ✅ ICLR 2025,标题吻合;MultiAgentBench=2503.01935 ✅ 确为多智能体基准(v2 修订于 2026-11-18);MAS-Bench 2501.16131 ❌ 确为语音识别论文(BEST-RQ),原文警告正确。抽样 4/4 结论与本文原记录一致。
+>
 > 编号均已尽量核实;标注"待核实"的请发布前复核。勘误记录:AgentDojo=2406.13352(非 2408.13949)、LoCoMo=2402.17753(非 2406.11943)、MultiAgentBench=2503.01935(非 2501.10615)、RGB=2309.01431、ASB=2410.02644;2026-08-10 联网复核新增:SWE-bench Multimodal=2410.03859(非 2502.15899)、MMLU-redux=2406.04127(非 2412.05294)、RAGBench=2407.11005(非 2401.06805)、JailbreakBench 配套=2404.01318(非 2404.02151)、WebCanvas=2406.12373(非 2411.11879)、HELM 2 无独立 arXiv(2410.02884 为 LLaMA-Berry)、MAS-Bench 2501.16131 查无此多智能体论文;分数修正:Terminal-Bench 2.0=89 任务/Opus 4.5 59.3%,GAIA=466 题/2026 初头部约 50-53%,WebCanvas 头部 23.1%,OSWorld 2.0=108 长时程任务/Opus 4.8 20.6%,HLE 常规 38-42%。
 
 ### 编码/软件工程
 - SWE-bench:arXiv:2310.06770;SWE-bench Pro:arXiv:2509.16941;SWE-bench Multimodal:arXiv:**2410.03859**(已联网核实,原 2502.15899 为无关论文)
-- Terminal-Bench:arXiv:2501.14799(阿里达摩院);2.0 见 terminal-bench.com
+- Terminal-Bench:2.0 官方论文 arXiv:2601.11868(2026-01);v1 编号待确认(原 2501.14799 经核实为无关数学论文,已作废);官网 tbench.ai
 - LiveCodeBench:arXiv:2403.07974;BigCodeBench:arXiv:2406.15877;EvalPlus:arXiv:2310.11538
 - HumanEval:arXiv:2107.03374;MBPP:arXiv:2108.07732;APPS:arXiv:2105.09938;AlphaCodium:arXiv:2401.08500
 - RepoBench:arXiv:2306.03091;SWE-Gym:arXiv:2402.17722;SWE-Lancer:arXiv:2502.12115
@@ -627,4 +634,12 @@ Agent 评测基准分类(九大类)
 ---
 
 *本文档由 AI Agent 维护。编号勘误与 SOTA 数据更新时请同步修订;所有成绩须标注数据时间点与来源。*
+
+### 变更记录
+
+| 版本 | 日期 | 类型 | 变更摘要 | 来源 | 影响章节 |
+|---|---|---|---|---|---|
+| v1.1 | 2026-12-14 | 结构补齐 | 补齐版本/资料截至/来源字段、4 维标签、超期标记;去除 UTF-8 BOM | P2-A 体检报告 ISS-05/09/14 | 头部 |
+| v1.2 | 2026-12-14 | 准确性核查 | 抽样复核 4 个 arXiv 编号(AgentDojo/ASB/MultiAgentBench/MAS-Bench),全部与原记录一致;新增复核说明 | arXiv 官方摘要页,检索日 2026-12-14 | 头部、勘误记录 |
+| v1.3 | 2026-12-14 | 编号纠错 | 第一批 30 条经 arXiv 官方 API 核实:29 条标题吻合;修正 Terminal-Bench 错误编号 2501.14799 → 官方论文 2601.11868,v1 归属改待确认 | arXiv 官方 API + 摘要页,检索日 2026-12-14 | §3.2、§9、勘误记录、生态资源 |
 `;export{n as default};

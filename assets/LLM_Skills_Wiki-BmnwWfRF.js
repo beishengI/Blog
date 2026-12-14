@@ -1,7 +1,10 @@
 const n=`# LLM Skills Wiki — Agent Skills 完全指南
 
 > 面向 LLM 的 **Agent Skills（智能体技能）** 概念、编写方法论、能力边界、优秀标准与生态推荐百科。
-> 资料截至 2026-08，主要来源于 Anthropic 官方文档 / 开放标准 agentskills.io / GitHub 高星项目 / 社区高浏览量、高引用率文章。
+>
+> 标签：\`domain:tooling\` ｜ \`audience:agent,developer\` ｜ \`phase:build\` ｜ \`type:concept,howto\`
+> 版本:v1.1 ｜ 资料截至 2026-08 ｜ 来源:Anthropic 官方文档 / 开放标准 agentskills.io / GitHub 高星项目 / 社区高浏览量文章
+> ⚠ 待复核:技能生态变化较快,建议更新周期 3 个月。
 
 ---
 
@@ -17,6 +20,7 @@ const n=`# LLM Skills Wiki — Agent Skills 完全指南
 8. [优秀 Skill 示例拆解](#8-优秀-skill-示例拆解)
 9. [应用开发相关高下载量 Skill 推荐](#9-应用开发相关高下载量-skill-推荐)
 10. [参考资料来源](#10-参考资料来源)
+11. [为 Agent 生成的可执行框架](#11-为-agent-生成的可执行框架)
 
 ---
 
@@ -210,7 +214,7 @@ description 是 Skill 的"门面"，Agent 靠它在 100+ 个 Skill 中选择。*
 
 **Pattern 1：总览 + 引用（高屋建瓴式）**
 
-\`\`\`\`
+\`\`\`
 # PDF Processing
 ## Quick start
 Extract text with pdfplumber:
@@ -220,10 +224,10 @@ with pdfplumber.open("file.pdf") as pdf:
     text = pdf.pages[0].extract_text()
 \`\`\`
 ## Advanced features
-**Form filling**: See [FORMS.md](FORMS.md)
-**API reference**: See [REFERENCE.md](REFERENCE.md)
-**Examples**: See [EXAMPLES.md](EXAMPLES.md)
-\`\`\`\`
+**Form filling**: See \`FORMS.md\`（技能目录中的可选文件,非本知识库文件）
+**API reference**: See \`REFERENCE.md\`（技能目录中的可选文件,非本知识库文件）
+**Examples**: See \`EXAMPLES.md\`（技能目录中的可选文件,非本知识库文件）
+\`\`\`
 
 **Pattern 2：按领域组织**（用户问销售指标时，只加载 sales.md，不碰 finance/marketing）
 
@@ -371,7 +375,7 @@ Progress:
 
 ### 8.2 最佳实践原文示例（PDF 处理 Skill 的标准骨架）
 
-\`\`\`\`markdown
+\`\`\`markdown
 ---
 name: pdf-processing
 description: Extracts text and tables from PDF files, fills forms, and merges documents. Use when working with PDF files or when the user mentions PDFs, forms, or document extraction.
@@ -385,10 +389,10 @@ with pdfplumber.open("file.pdf") as pdf:
     text = pdf.pages[0].extract_text()
 \`\`\`
 ## Advanced features
-**Form filling**: See [FORMS.md](FORMS.md) for complete guide
-**API reference**: See [REFERENCE.md](REFERENCE.md) for all methods
-**Examples**: See [EXAMPLES.md](EXAMPLES.md) for common patterns
-\`\`\`\`
+**Form filling**: See \`FORMS.md\` for complete guide（技能目录中的可选文件,非本知识库文件）
+**API reference**: See \`REFERENCE.md\` for all methods（技能目录中的可选文件,非本知识库文件）
+**Examples**: See \`EXAMPLES.md\` for common patterns（技能目录中的可选文件,非本知识库文件）
+\`\`\`
 
 该骨架同时示范了：精准的 description（做什么+何时用+触发词）、简洁指令（默认模型已知 PDF）、渐进式披露（三个按需加载的参考文件）。
 
@@ -501,6 +505,46 @@ Anthropic 官方提供了一个"用来创建 Skill 的 Skill"：**skill-creator*
 - [CSDN — Claude Skills 深度解析：从 What、Why、How 构建领域专用技能](https://blog.csdn.net/roamingcode/article/details/155937594)
 - [CSDN — GitHub 7大爆款Skills开源项目：Anthropic官方Skill生态](https://blog.csdn.net/weixin_61514920/article/details/157699029)
 - [51CTO — Skills 全攻略：从概念到实操的完整手册](https://www.51cto.com/aigc/10104.html)
+
+---
+
+## 11. 为 Agent 生成的可执行框架
+
+### 11.1 输入契约
+
+\`\`\`text
+required:
+  skill_goal: 这个 Skill 要让 Agent 完成什么
+  trigger: 什么时候应该被加载（用户原话或可观测信号）
+optional:
+  tool_dependencies: 需要哪些工具与权限
+  output_format: 期望的产物形态
+\`\`\`
+
+### 11.2 输出契约
+
+\`\`\`text
+1. SKILL.md 骨架: 名称 / 触发条件 / 步骤 / 输出格式 / 失败兜底
+2. 渐进式披露分层: 常驻说明 → 按需细节文件 → 参考材料
+3. 验收用例: 3 条正向 + 1 条负向（不该触发时是否保持沉默）
+4. 权限清单: 该 Skill 能调用什么、禁止调用什么
+\`\`\`
+
+### 11.3 判定阈值
+
+| 检查项 | 通过条件 |
+|---|---|
+| 触发准确 | 正向用例全部触发,负向用例不触发 |
+| 输出可解析 | 输出符合约定格式,无需人工二次加工 |
+| 权限最小 | 未申请与任务无关的工具权限 |
+
+> 详细编写规范见 §5；本节只给 Agent 可直接消费的输入输出契约。
+
+### 变更记录
+
+| 版本 | 日期 | 类型 | 变更摘要 | 来源 | 影响章节 |
+|---|---|---|---|---|---|
+| v1.1 | 2026-12-14 | 结构补齐 + 纠错 | 补齐版本/来源/标签;新增 §11 可执行框架;6 处示例文件名由失效链接改为行内代码 | P2-A 体检报告 ISS-05/10 | 头部、§8、§9、§11 |
 
 ---
 
