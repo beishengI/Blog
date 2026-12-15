@@ -23,7 +23,8 @@
     "source": "video/report-journey/posters/poster-16x9.png",
     "width": 1600,
     "height": 900,
-    "bytes": 144864
+    "bytes": 145345,
+    "edition": "BS-2026-12 / 75s / 中英硬字幕"
   },
   "subtitles": "中英双语硬字幕（烧入主片）；软字幕源 video/report-journey/subtitles/bilingual-75.srt",
   "storyboard": "video/report-journey/STORYBOARD.md",
