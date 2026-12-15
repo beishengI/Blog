@@ -127,9 +127,17 @@
 
 ## 7. 仍待确认 / 未做
 
-- 未 commit、未部署；仓库此前未提交的改动与本轮改动仍同在工作树。
+- 已 commit、已部署：源码在 `main`，构建产物在 `gh-pages`（见 §8）。
 - 4C 团队分工、412ms 的最终复核、客户可具名范围仍按 `docs/pending-confirmations.md` 的默认口径展示；本轮未新增任何对外承诺。
 - CaseDeck 的选中项尚未写进 URL（刷新回 P-01）；可选 P2。
 - 影院仍是 pinned scroll（从 500vh 缩到 320vh）；若下一步要再压首页长度，可再缩短或改成静态五章。
 - 旧 `scripts/qa-*.cjs` 中有若干针对 5173 与旧 PlateStrip / 旧影院卡片的历史脚本；本轮新增的验证脚本在 `.verify/`（gitignore），没有把它们伪装成全部重跑。
 - LLM Wiki 封面为 `/wiki` 实拍，未走 `gen:covers`；截图中包含站点计时，属真实界面。
+
+## 8. 部署与线上复测（2026-12-15 21:40–22:10）
+
+- 按用户「部署推送」确认：全部源码 / 文档 / 资产（169 files）提交为 `0f117cd` 并推送到 `main`；`npm run deploy:pages` 把 `/Blog/` base 的 `dist/`（含 `404.html`、`.nojekyll`）推送到 `gh-pages`（`3db56eb`，首次部署）。
+- 线上首测发现一处真实线上 bug：CaseDeck 当前封面在 GitHub Pages/CDN 命中缓存时停在 `opacity:0` 黑框（图片已有 `naturalWidth`，但 React `onLoad` 没来得及追加 `is-loaded`）。修复为**当前封面 `loading="eager"` + CSS 入场动画**，可见性不再依赖 onLoad；`onError` 仍回退 `DataPlate`。修复提交 `94b1cd8`，重新部署 `gh-pages` 到 `3a7d0ee`。线上 HTML 已引用新构建 `assets/index-CS4_F8Q3.js` / `index-CU4APp6P.css`。
+- 部署流程：`git push origin main` → `npm run deploy:pages`（`build:pages` + 孤儿仓库强推 `gh-pages` + Pages API 检查）；Pages 已存在，脚本跳过创建；远端 branches：`main = 94b1cd8…`（随后 docs 记录提交）、`gh-pages = 3a7d0ee…`。
+- 线上验证：GitHub Pages 根 URL 200，HTML 为新构建；`/Blog/wiki`、`/Blog/work/qwen3-inference` 深链返回新版 404.html（SPA 壳），`/Blog/showcase/projects/*.webp` 均可取得 200；本机到 GitHub Pages 的传输偶发很慢（curl 2–6s，Chrome 下个别请求超时），所以线上视觉截图以本地最终构建 + HTML/资产哈希为准。
+- 安全 / 隐私：全量 staged diff 扫描发现 `src/data/resume.ts` 顶注释残留完整手机号，已在提交前改为脱敏描述并复扫（不再匹配手机号 / token / private key）；`npm run check` PASS；`.workbuddy/` 本地记忆未入库。

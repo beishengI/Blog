@@ -41,4 +41,4 @@
 
 ## 部署记录
 
-- **2026-12-15**：按用户「部署推送」确认，源码提交并推送 `main`；`npm run deploy:pages` 以 `/Blog/` 为 base 构建，把 `dist/`（含 `404.html`、`.nojekyll`）作为孤儿仓库推送到 `gh-pages`，站点为 <https://beishengi.github.io/Blog/>。
+- **2026-12-15**：按用户「部署推送」确认，源码提交并推送 `main`（`0f117cd` → 线上封面修复 `94b1cd8`）；`npm run deploy:pages` 以 `/Blog/` 为 base 构建，把 `dist/`（含 `404.html`、`.nojekyll`）推送到 `gh-pages`（`3db56eb` → `3a7d0ee`），站点为 <https://beishengi.github.io/Blog/>。
