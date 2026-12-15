@@ -179,9 +179,8 @@ export default function CaseDeck() {
               <img
                 src={asset(imageSrc)}
                 alt={image?.caption ?? `${work.title} 证据图`}
-                loading="lazy"
+                loading="eager"
                 decoding="async"
-                onLoad={event => event.currentTarget.classList.add('is-loaded')}
                 onError={() => setFailedSrc(imageSrc)}
               />
             ) : (

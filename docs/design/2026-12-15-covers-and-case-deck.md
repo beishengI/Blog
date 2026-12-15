@@ -26,7 +26,7 @@
 
 - **统一版式语言**：报告页眉 `P-0x / 检查所见 · STUDY REPORT`、版次 `BS-2026-12`、大号衬线数字、等宽技术注脚、朱红 / 琥珀 / 灰绿 / 石墨纸色；Qwen3 / Lite-Mamba / SCP 为暗底遥测灯箱，出租车 / MES / UnionPlore 为纸底数据卷宗，LLM Wiki 为实拍。
 - **不伪造证据**：新增 6 张为「示意图 / 证据地图」；图内数据全部来自已有简历 / 项目记录 / 公开数据集，并在封面下沿注明来源与脱敏边界。412ms 在 CaseDeck 与 Cinema 标「待复核」；UnionPlore 写「参赛作品 · 团队分工待确认」；SCP 标「Phase 1 · 合成数据」；MES 用的是已裁平台标识、已马赛克的实测界面。没有新增任何指标或经历。
-- **文件体积**：新增 7 张 WebP（不含原有合同报告）共约 577 KB，全部通过 `loading="lazy"` / 低透明度底片按需加载；首屏 JS 只增加约 1.85 KiB gzip（见 §5）。
+- **文件体积**：新增 7 张 WebP（不含原有合同报告）共约 577 KB。除 CaseDeck 当前展示的 1 张封面（eager，约 84KB）外，其余封面与影院底片按需 lazy / 低透明度加载；首屏 JS 只增加约 1.8 KiB gzip（见 §5）。
 - **可复现**：`npm run gen:covers` → `scripts/render-project-covers.mjs`，用 Playwright 把 `docs/design/project-covers/*.html` 渲染为 1600×900 PNG 再转 WebP；LLM Wiki 封面是 `/wiki` 页面实拍，不用此脚本。`DataPlate` 保留为加载失败 / 无图时的 fallback。
 - 封面总览：`docs/design/screenshots/2026-12-15-r2-cover-plates.png`。
 
@@ -51,7 +51,7 @@
 - **窄屏**：390px 下索引为横向滑动条（358 / 876px），新增「← 左右滑动查看 7 项索引，点选即换片 →」可见提示 + 当前项自动滚到中间；触控 step 44×44、CTA 44 高；不增加会与页面纵向滚动打架的舞台滑动手势。
 - **可信度补回**：每个指标下方可见 `来源 · 简历 PDF / 项目记录 · 待复核 / MES 项目文档 …`，完整来源保留在 `title` 与 `aria-label`；Qwen3 的 TTFT 以琥珀色「待复核」标出；补上 `work.role` 一行；标题、封面、CTA 的 `aria-label` 都带项目名。
 - **稳定不抖**：按 320→1440 实测的最高信息区，为 `.case-deck__info` 设置分段 `min-height`；循环 7 项后，1440 / 1024 / 900 / 768 / 640 / 480 / 390 / 360 / 320 的 stage 高度分别恒为 799 / 708 / 644 / 659 / 665 / 618 / 623 / 681 / 658px，切换位移 0。
-- **加载 / 失败**：首屏外封面 `loading="lazy"`；`onError` 切回 `DataPlate`（拦截 Qwen 封面请求实测：img 0，data-plate 1，标题仍正确）。
+- **加载 / 失败**：CaseDeck 当前封面 `loading="eager"`（只加载当前 1 张），可见性不再依赖 React `onLoad`（改 CSS 入场动画，避免线上 CDN 缓存命中时 load 早于监听器导致黑图）；`onError` 切回 `DataPlate`（拦截 Qwen 封面请求实测：img 0，data-plate 1，标题仍正确）。
 - 首次加载只显示 P-01；仍未做 URL 状态持久化 / 分享选中项（可选 P2，未做）。
 
 ### 3.3 封面 → 作品详情：共享元素跨页转场
