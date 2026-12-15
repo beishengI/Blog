@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="cover-base.css" />
+<style>
+.mes { background: radial-gradient(70% 80% at 4% 0%, #fffaf0 0%, rgba(255,250,240,0) 55%), linear-gradient(118deg, #f5eee0, #eee4d2 64%, #e6d9c4); color: var(--ink); }
+.mes .m-eyebrow { position: absolute; left: 78px; top: 118px; }
+.mes .m-title { position: absolute; left: 68px; top: 144px; font-family: var(--serif); font-size: 146px; font-weight: 800; line-height: .9; letter-spacing: -.06em; color: var(--ink); }
+.mes .m-title em { font-style: normal; color: var(--red); }
+.mes .m-sub { position: absolute; left: 80px; top: 304px; font-family: var(--serif); font-size: 31px; font-weight: 700; line-height: 1.35; color: var(--ink); }
+.mes .m-sub span { display: block; margin-top: 5px; font-family: var(--sans); font-size: 17px; font-weight: 400; color: var(--ink2); }
+.mes .m-stats { position: absolute; left: 78px; top: 424px; display: grid; grid-template-columns: 1fr 1fr; gap: 23px 36px; width: 650px; }
+.mes .m-stat { display: flex; flex-direction: column; gap: 4px; padding-left: 13px; border-left: 2px solid var(--red); }
+.mes .m-stat b { font-family: var(--serif); font-size: 51px; font-weight: 800; line-height: .95; letter-spacing: -.035em; color: var(--ink); }
+.mes .m-stat b em { font-style: normal; font-family: var(--sans); font-size: .4em; font-weight: 600; letter-spacing: 0; color: var(--red); }
+.mes .m-stat span { font-family: var(--mono); font-size: 11px; line-height: 1.5; letter-spacing: .02em; color: var(--muted); }
+.mes .m-shot { position: absolute; left: 844px; top: 130px; width: 692px; padding: 8px; border: 1px solid rgba(27,24,19,.32); background: var(--paper2); box-shadow: 0 18px 42px rgba(55,38,18,.14); transform: rotate(.35deg); }
+.mes .m-shot img { display: block; width: 100%; height: auto; }
+.mes .m-shot-cap { display: flex; justify-content: space-between; gap: 14px; padding: 8px 2px 0; font-family: var(--mono); font-size: 9.5px; line-height: 1.6; letter-spacing: .04em; color: var(--muted); }
+.mes .m-shot-cap b { color: var(--red); font-weight: 500; }
+.mes .m-quote { position: absolute; left: 80px; top: 696px; display: flex; align-items: baseline; gap: 14px; }
+.mes .m-quote i { font-style: normal; font-family: var(--hand); font-size: 34px; color: var(--red); transform: rotate(-1deg); }
+.mes .m-quote span { font-family: var(--mono); font-size: 10px; color: var(--muted); }
+.mes .m-chain { position: absolute; left: 64px; right: 64px; top: 754px; display: flex; align-items: center; gap: 7px; padding-top: 12px; border-top: 1px solid rgba(27,24,19,.35); font-family: var(--mono); font-size: 11px; letter-spacing: .01em; color: var(--ink2); flex-wrap: nowrap; }
+.mes .m-chain b { margin-right: 4px; font-family: var(--sans); font-size: 11px; font-weight: 600; letter-spacing: .12em; color: var(--muted); white-space: nowrap; }
+.mes .m-chain span { white-space: nowrap; }
+.mes .m-chain i { font-style: normal; color: var(--red); }
+.mes .m-seal { position: absolute; right: 64px; top: 692px; display: flex; align-items: center; gap: 9px; font-family: var(--mono); font-size: 10px; letter-spacing: .08em; color: var(--muted); }
+.mes .m-seal b { display: grid; place-items: center; min-width: 36px; height: 36px; border: 1.5px solid var(--red); color: var(--red); font-family: var(--serif); font-size: 17px; font-weight: 700; transform: rotate(-5deg); }
+.mes .watermark { right: 16px; top: 634px; font-size: 230px; }
+.mes .footbar { bottom: 27px; }
+</style>
+</head>
+<body>
+<div class="cover cover--paper mes">
+  <div class="grid"></div><div class="grain"></div>
+  <div class="rule-top"></div>
+  <div class="topbar"><span><b>P-04</b> / 检查所见 · STUDY REPORT</span><span>重庆超力 · 追溯 MES 系统 <b class="red">/</b> 业务系统 <b>/</b> BS-2026-12</span></div>
+  <div class="m-eyebrow eyebrow">TRACEABILITY MES / 追溯 MES 系统</div>
+  <h2 class="m-title">超力<em>MES</em></h2>
+  <div class="m-sub">重庆超力 · 追溯 MES 系统<span>电动压缩机总成 · 一单一码 · 任意 SN 可正反向回放</span></div>
+  <div class="m-stats">
+    <div class="m-stat"><b>67<em> 项</em></b><span>功能分 10 组 · 平台底座到集成运维</span></div>
+    <div class="m-stat"><b>65<em> 张</em></b><span>mes_* 业务表</span></div>
+    <div class="m-stat"><b>18<em> 工位</em></b><span>19 道工序 · 两条装配线 + 磨合线</span></div>
+    <div class="m-stat"><b>160.3<em> 万</em></b><span>PLC 采集行 · 截至 2026-11-20</span></div>
+  </div>
+  <div class="m-shot">
+    <img src="../../../public/showcase/projects/mes-trace-center.webp" alt="追溯中心 · 按工序追溯（已裁掉平台标识并对序列号做马赛克）" />
+    <div class="m-shot-cap"><span><b>TRACE CENTER</b> · 按工序追溯 · 平台标识已裁 / 序列号已马赛克</span><span>生产实测界面</span></div>
+  </div>
+  <div class="m-quote"><i>“任意一个 SN，都能答出它的来路。”</i><span>— 验收时的唯一问题</span></div>
+  <div class="m-seal"><b>SN</b><span>1 SN = 1 件<br />事件边只增不改</span></div>
+  <div class="m-chain"><b>MAIN CHAIN / 主链路</b><span>建单</span><i>→</i><span>开工门控</span><i>→</i><span>PLC 采集</span><i>→</i><span>末道扫 SN 报工</span><i>→</i><span>成品检</span><i>→</i><span>入库</span><i>→</i><span>出货</span></div>
+  <div class="watermark">P-04</div>
+  <div class="footbar"><span>示意图 / EVIDENCE MAP · 来源：MES 功能清单 / 数据库表治理梳理报告 / 生产实测 · 界面已脱敏</span><span>PLATE 04 / 07 · 读片报告</span></div>
+</div>
+</body>
+</html>

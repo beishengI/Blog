@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import type { CSSProperties } from 'react';
 import { PageHead, Seal, SectionMark, SliceMark, TagRow } from '../components/report/primitives';
 import { asset } from '../showcase/parts';
 import {
@@ -7,7 +8,7 @@ import {
   resumeFacts,
   resumeHero,
   resumeHonors,
-  resumeInternship,
+  resumeInternships,
   resumeProjects,
   resumePublication,
   resumeSkills,
@@ -19,8 +20,8 @@ export default function ResumePage() {
   useSEO({
     title: '简历',
     description:
-      '张栋栋 · FDE / 软件开发工程师（医学影像 AI · 全栈交付）· 湖北医药学院智能医学工程 2027 届。7 项工程作品、2 套企业系统、30 篇知识文档、1 篇国际会议论文。',
-    keywords: ['张栋栋', '简历', 'FDE', '全栈开发', 'AI 应用', '医学影像', 'MES', 'Agent'],
+      '张栋栋 · FDE / 全栈开发工程师（AI 应用交付 · AI + 医疗 / 工业）· 湖北医药学院智能医学工程 2027 届。7 项工程作品、2 段企业实习、3 条上线医疗 AI 产品线、40 篇知识文档、1 篇国际会议论文。',
+    keywords: ['张栋栋', '简历', 'AI 产品工程师', 'AI 医疗', '全栈开发', 'AI 应用', 'MES', 'Agent'],
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'Person',
@@ -42,7 +43,14 @@ export default function ResumePage() {
         aside={
           <div className="page-head__seal">
             <div className="resume-portrait">
-              <img src={asset('/portrait-halftone.webp')} alt="张栋栋 · 半调肖像" width={800} height={1000} />
+              <img
+                src={asset('/portrait-halftone-320.webp')}
+                srcSet={`${asset('/portrait-halftone-160.webp')} 160w, ${asset('/portrait-halftone-320.webp')} 320w`}
+                sizes="76px"
+                alt="张栋栋 · 半调肖像"
+                width={800}
+                height={1000}
+              />
             </div>
             <Seal lines={['张栋栋', '北省']} label="张栋栋 · 北省印章" />
             <div className="mono-label" style={{ textAlign: 'center', marginTop: 8 }}>2027 届 · 可实习</div>
@@ -69,7 +77,13 @@ export default function ResumePage() {
           <div>
             <span className="mono-label">微信</span>
             <div className="resume-wechat">
-              <img src={asset('/wechat-qr.png')} alt="张栋栋 · 微信二维码" width={92} height={92} />
+              <img
+                src={asset('/wechat-qr-240.png')}
+                alt="张栋栋 · 微信二维码"
+                width={92}
+                height={92}
+                decoding="async"
+              />
               <p>扫码添加，备注来意与岗位。</p>
             </div>
           </div>
@@ -78,11 +92,11 @@ export default function ResumePage() {
               下载简历 PDF <span className="btn__arrow">↓</span>
             </a>
             <a className="btn btn--ghost" href={asset(resumeHero.resumePdfFull)} download>
-              完整版 · 6 页
+              完整版
             </a>
             <Link to="/about" className="btn btn--ghost">关于我 →</Link>
             <p className="mono-label" style={{ flexBasis: '100%', marginTop: 4 }}>
-              PDF · 2026-10 · 一页版
+              PDF · 2026-12 · 一页版
             </p>
           </div>
         </div>
@@ -92,7 +106,7 @@ export default function ResumePage() {
             <span className="ed-cv__no">CV</span>
             <h2 className="ed-cv__title" id="ed-cv-title">简历原件</h2>
             <span className="ed-cv__en">CURRICULUM VITAE / PDF</span>
-            <span className="ed-cv__meta">FDE · 2026-10 · 1 页</span>
+            <span className="ed-cv__meta">FDE · 2026-12 · 1 页</span>
           </div>
           <div className="ed-cv__body">
             <a
@@ -105,16 +119,16 @@ export default function ResumePage() {
               <span className="ed-cv__tape" aria-hidden="true" />
               <img
                 src={asset(resumeHero.resumePdfPreview)}
-                alt="张栋栋 · FDE / 软件开发工程师简历 PDF 第一页预览"
+                alt="张栋栋 · FDE / 全栈开发工程师简历 PDF 第一页预览"
                 width={1100}
-                height={1555}
+                height={1557}
                 loading="lazy"
                 decoding="async"
               />
             </a>
             <aside className="ed-cv__side">
               <p className="ed-cv__lead">
-                FDE 版一页简历，2026-10 更新；可下载，或在新窗口打开。
+                FDE 版一页简历，2026-12 更新；可下载，或在新窗口打开。
               </p>
               <div className="ed-cv__actions">
                 <a className="btn btn--primary" href={asset(resumeHero.resumePdf)} download>
@@ -180,16 +194,51 @@ export default function ResumePage() {
             </section>
 
             <section className="resume-block" id="experience">
-              <SectionMark no="02" title="实习" en="EXPERIENCE" />
-              <div className="resume-item">
-                <div className="resume-item__head">
-                  <h3 className="resume-item__title">{resumeInternship.company} · {resumeInternship.role}</h3>
-                  <span className="resume-item__meta">{resumeInternship.period}</span>
-                </div>
-                <ul className="resume-item__points">
-                  {resumeInternship.points.map(point => <li key={point}>{point}</li>)}
-                </ul>
-              </div>
+              <SectionMark no="02" title="实习" en="EXPERIENCE" aside={`${resumeInternships.length} 段 · 2026`} />
+              {resumeInternships.map(item => (
+                <article
+                  className="resume-item resume-item--org"
+                  key={item.company}
+                  style={{ '--org': item.brand } as CSSProperties}
+                >
+                  <div className="resume-org__head">
+                    <span className="resume-org__mark" aria-hidden="true">
+                      <img
+                        src={asset(item.logo)}
+                        alt=""
+                        width={48}
+                        height={48}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </span>
+                    <div className="resume-org__id">
+                      <h3 className="resume-item__title">{item.short}</h3>
+                      <p className="resume-org__legal">{item.company}</p>
+                      <p className="resume-org__role">{item.role}</p>
+                    </div>
+                    <div className="resume-org__side">
+                      <span className="resume-org__period">{item.period}</span>
+                      <span className="resume-org__where">{item.location}</span>
+                    </div>
+                  </div>
+
+                  <div className="resume-org__chips">
+                    <span className="org-chip org-chip--industry">
+                      <i aria-hidden="true" />
+                      {item.industry}
+                      <em>{item.industryEn}</em>
+                    </span>
+                    {item.tags.map(tag => (
+                      <span className="org-chip" key={tag}>{tag}</span>
+                    ))}
+                  </div>
+
+                  <ul className="resume-item__points">
+                    {item.points.map(point => <li key={point}>{point}</li>)}
+                  </ul>
+                </article>
+              ))}
             </section>
 
             <section className="resume-block" id="projects">

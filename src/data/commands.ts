@@ -25,7 +25,7 @@ export const COMMAND_GROUPS: CommandGroup[] = ['动作', '作品', '文章', '�
 const PAGES: { title: string; to: string; hint: string }[] = [
   { title: '读片台 · 首页', to: '/', hint: 'HOME' },
   { title: '检查列表 · 全部项目', to: '/work', hint: 'WORK' },
-  { title: '知识库 · 30 篇', to: '/wiki', hint: 'WIKI' },
+  { title: `知识库 · ${wikiDocs.length} 篇`, to: '/wiki', hint: 'WIKI' },
   { title: '问题日志 · 全部文章', to: '/posts', hint: 'POSTS' },
   { title: '归档', to: '/archive', hint: 'ARCHIVE' },
   { title: '标签', to: '/tags', hint: 'TAGS' },

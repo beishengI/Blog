@@ -3,27 +3,37 @@ import { Routes, Route } from 'react-router-dom';
 import Layout from './components/Layout';
 import Home from './pages/Home';
 import { useLocationTransition } from './hooks/useLocationTransition';
-import { SliceMark } from './components/report/primitives';
+import { pageLoaders } from './utils/route-preload';
 
-const ArticleList = lazy(() => import('./pages/ArticleList'));
-const ArticleDetailPage = lazy(() => import('./pages/ArticleDetailPage'));
-const About = lazy(() => import('./pages/About'));
-const TagArchive = lazy(() => import('./pages/TagArchive'));
-const ArchivePage = lazy(() => import('./pages/ArchivePage'));
-const Wiki = lazy(() => import('./pages/Wiki'));
-const WikiDetail = lazy(() => import('./pages/WikiDetail'));
-const AdminPage = lazy(() => import('./pages/AdminPage'));
-const EditorPage = lazy(() => import('./pages/EditorPage'));
-const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
-const ResumePage = lazy(() => import('./pages/ResumePage'));
-const WorkPage = lazy(() => import('./pages/WorkPage'));
-const WorkDetailPage = lazy(() => import('./pages/WorkDetailPage'));
+const ArticleList = lazy(pageLoaders.articleList);
+const ArticleDetailPage = lazy(pageLoaders.articleDetail);
+const About = lazy(pageLoaders.about);
+const TagArchive = lazy(pageLoaders.tagArchive);
+const ArchivePage = lazy(pageLoaders.archive);
+const Wiki = lazy(pageLoaders.wiki);
+const WikiDetail = lazy(pageLoaders.wikiDetail);
+const AdminPage = lazy(pageLoaders.admin);
+const EditorPage = lazy(pageLoaders.editor);
+const NotFoundPage = lazy(pageLoaders.notFound);
+const ResumePage = lazy(pageLoaders.resume);
+const WorkPage = lazy(pageLoaders.work);
+const WorkDetailPage = lazy(pageLoaders.workDetail);
 
 function PageFallback() {
   return (
     <div className="page-loading" role="status" aria-live="polite">
-      <SliceMark label="…" size="sm" ghost />
-      <span className="mono-label">LOADING / 正在调阅</span>
+      <div className="page-loading__plate">
+        <div className="page-loading__window" aria-hidden="true">
+          <span className="page-loading__label">…</span>
+          <i className="page-loading__scan" />
+          <i className="page-loading__corner" />
+        </div>
+        <div className="page-loading__copy">
+          <span className="page-loading__en">RETRIEVING PLATE / 正在调阅</span>
+          <span className="page-loading__line" aria-hidden="true"><i /></span>
+          <span className="page-loading__hint">灯箱已亮，切片马上送到。</span>
+        </div>
+      </div>
     </div>
   );
 }

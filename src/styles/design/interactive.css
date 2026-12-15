@@ -173,6 +173,8 @@
 
     #main { view-transition-name: main; }
     .report-rail { view-transition-name: report-rail; }
+    /* CaseDeck 封面 → 作品详情封面：同一个命名元素，让浏览器自己补间。 */
+    .case-deck__shot-frame > img, .work-cover__frame img { view-transition-name: case-plate; }
 
     ::view-transition-old(root),
     ::view-transition-new(root),
@@ -183,6 +185,8 @@
     }
     ::view-transition-old(main) { animation: vt-main-old 0.24s var(--ease) both; }
     ::view-transition-new(main) { animation: vt-main-new 0.24s var(--ease) both; }
+    ::view-transition-group(case-plate) { animation-duration: 0.36s; animation-timing-function: var(--ease); }
+    ::view-transition-old(case-plate), ::view-transition-new(case-plate) { animation-duration: 0.3s; }
   }
 }
 @keyframes vt-main-old {

@@ -15,6 +15,8 @@ export default function Masthead({ count, totalMinutes }: { count: number; total
           <span className="jp-sep" aria-hidden="true">·</span>
           <span>VOL.07</span>
           <span className="jp-sep" aria-hidden="true">·</span>
+          <span>读片报告附册 / SUPPLEMENT</span>
+          <span className="jp-sep" aria-hidden="true">·</span>
           <span>本期目录 / CONTENTS</span>
         </p>
         <p className="jp-mast__issue">ISSUE 07 · 2026 秋 · 武汉 · P.01</p>
@@ -24,7 +26,7 @@ export default function Masthead({ count, totalMinutes }: { count: number; total
         <div className="jp-mast__type">
           <div className="jp-mast__kicker">
             <span className="ed-label">01 / 本期目录</span>
-            <span className="ed-label">SEVEN ARTICLES · TOTAL {totalMinutes} MIN</span>
+            <span className="ed-label">{count} ARTICLES · TOTAL {totalMinutes} MIN</span>
           </div>
           <div className="jp-mast__titlewrap">
             <h1 className="jp-mast__title" aria-label="目录">目录</h1>
@@ -43,14 +45,16 @@ export default function Masthead({ count, totalMinutes }: { count: number; total
               </svg>
             </span>
             <img
-              src={asset('/portrait-halftone.webp')}
+              src={asset('/portrait-halftone-480.webp')}
+              srcSet={`${asset('/portrait-halftone-320.webp')} 320w, ${asset('/portrait-halftone-480.webp')} 480w, ${asset('/portrait-halftone-640.webp')} 640w`}
+              sizes="(max-width: 899px) 112px, 220px"
               alt="张栋栋的半调网点肖像"
               width={800}
               height={1000}
               loading="lazy"
             />
             <figcaption>
-              <span>北省 / 2026.10</span>
+              <span>北省 / 2026.12</span>
               <span className="jp-mono">BS-07</span>
             </figcaption>
           </figure>

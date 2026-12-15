@@ -1,37 +1,43 @@
+import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import type { Post } from '../../../data/posts';
-import { postEditorial, writingStatus } from '../../../data/editorial';
-import {
-  CoverTile,
-  SpineTile,
-  ImageTile,
-  StatusTile,
-  SmallTile,
-  IndexCardTile,
-  TicketTile,
-  DrawerTile,
-  NoteTile,
-  QuoteTile,
-} from './tiles';
+import type { TileTone } from '../../../data/editorial';
+import { projectWorks } from '../../../data/works';
+import { wikiDocs } from '../../../content/wiki';
+import { buildCollage } from './helpers';
+import type { CollageSlot } from './helpers';
+import { DrawerTile, ListTile, QuoteTile, StatusTile, tileByTone } from './tiles';
 
-function findPost(posts: Post[], id: string): Post | undefined {
-  return posts.find(post => post.id === id);
+type ArticleSlot = Extract<CollageSlot, { kind: 'article' }>;
+type MarginalSlot = Extract<CollageSlot, { kind: 'marginal' }>;
+
+function ArticleCard({ slot }: { slot: ArticleSlot }) {
+  if (slot.ed.tone === 'list') return null;
+  const Tile = tileByTone[slot.ed.tone as Exclude<TileTone, 'list'>];
+  return <Tile post={slot.post} ed={slot.ed} index={slot.index} cell={slot.cell} />;
+}
+
+function MarginalCard({ slot }: { slot: MarginalSlot }) {
+  if (slot.marginal === 'status') {
+    return slot.status ? <StatusTile status={slot.status} post={slot.post} cell={slot.cell} /> : null;
+  }
+  if (slot.marginal === 'quote') {
+    return slot.post && slot.ed ? <QuoteTile post={slot.post} ed={slot.ed} cell={slot.cell} /> : null;
+  }
+  return <DrawerTile cell={slot.cell} />;
 }
 
 /**
  * 非对称 Bento 拼贴：12 列 × 行单元 88 / gap 20（≤1024 六列，≤768 单列）。
- * 尺寸 = 故事权重：A 封面长文 7 列，碎片只配票根 / 索引卡。
+ * 尺寸 = 故事重量：A 封面长文 7 列，碎片只配票根 / 索引卡。
  * 边角料（写作状态、知识库抽屉、拉引）嵌在 Bento 里，不在下面另起一列。
+ *
+ * 槽位、篇数、编号全部来自 editorial.ts 的数据，这里不写死文章 id：
+ * 新增一篇 = posts.ts 加一条 + editorial.ts 加一条 tone/eyebrow（见 RULES.md）。
  */
 export default function BentoGrid({ posts }: { posts: Post[] }) {
-  const cover = findPost(posts, 'contract-preaudit-agent');
-  const spine = findPost(posts, 'jiayu-lowcode-migration');
-  const image = findPost(posts, 'cnn-ct-segmentation');
-  const rag = findPost(posts, 'rag-clinical-qa');
-  const gradcam = findPost(posts, 'gradcam-interpretability');
-  const deploy = findPost(posts, 'deploy-fastapi');
-  const study = findPost(posts, 'study-notes-ml');
-  const status = writingStatus['contract-preaudit-agent'];
+  const { slots, articles, appended } = useMemo(() => buildCollage(posts), [posts]);
+  const marginals = slots.filter(slot => slot.kind === 'marginal');
 
   return (
     <section className="jp-bento" aria-label="拼贴目录">
@@ -47,29 +53,29 @@ export default function BentoGrid({ posts }: { posts: Post[] }) {
         <span className="ed-label">03 / THE ISSUE</span>
         <h2 className="jp-bento__title">拼贴目录</h2>
         <span className="ed-label">COLLAGE INDEX</span>
-        <span className="jp-bento__count jp-mono">7 ARTICLES / 3 MARGINALIA</span>
+        <span className="jp-bento__count jp-mono">
+          {articles.length} ARTICLES / {marginals.length} MARGINALIA
+        </span>
       </div>
       <p className="jp-bento__note ed-hand">尺寸 = 故事权重，不是发布日期。长文占 7 列，碎片只配一张票根。</p>
 
       <div className="jp-bento__grid">
-        {cover ? <CoverTile post={cover} ed={postEditorial[cover.id]} index={1} /> : null}
-        {spine ? <SpineTile post={spine} ed={postEditorial[spine.id]} index={2} /> : null}
-        {image ? <ImageTile post={image} ed={postEditorial[image.id]} index={3} /> : null}
-        {status ? <StatusTile status={status} /> : null}
-        {gradcam ? <SmallTile post={gradcam} ed={postEditorial[gradcam.id]} index={5} /> : null}
-        {rag ? <IndexCardTile post={rag} ed={postEditorial[rag.id]} index={4} /> : null}
-        {deploy ? <TicketTile post={deploy} ed={postEditorial[deploy.id]} index={6} /> : null}
-        <DrawerTile />
-        {study ? <NoteTile post={study} ed={postEditorial[study.id]} index={7} /> : null}
-        {cover ? <QuoteTile post={cover} ed={postEditorial[cover.id]} /> : null}
+        {slots.map(slot =>
+          slot.kind === 'article' ? (
+            <ArticleCard key={slot.post.id} slot={slot} />
+          ) : (
+            <MarginalCard key={slot.cell} slot={slot} />
+          )
+        )}
+        {appended.length > 0 ? <ListTile items={appended} /> : null}
       </div>
 
       <nav className="jp-appendix" aria-label="别册索引">
         <span className="jp-appendix__title">别册 / APPENDIX</span>
         <span className="jp-appendix__sep" aria-hidden="true">｜</span>
-        <Link to="/work" className="jp-appendix__link">项目 7 项</Link>
+        <Link to="/work" className="jp-appendix__link">项目 {projectWorks.length} 项</Link>
         <span className="jp-appendix__sep" aria-hidden="true">/</span>
-        <Link to="/wiki" className="jp-appendix__link">知识库 30 篇</Link>
+        <Link to="/wiki" className="jp-appendix__link">知识库 {wikiDocs.length} 篇</Link>
         <span className="jp-appendix__sep" aria-hidden="true">/</span>
         <Link to="/archive" className="jp-appendix__link">归档</Link>
         <span className="jp-appendix__sep" aria-hidden="true">/</span>

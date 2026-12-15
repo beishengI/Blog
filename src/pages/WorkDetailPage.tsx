@@ -10,7 +10,8 @@ import {
   TagRow,
 } from '../components/report/primitives';
 import { asset } from '../showcase/parts';
-import { findWork, works, workLayerLabels } from '../data/works';
+import { findWork, works, workLayerLabels, type Work } from '../data/works';
+import { workDetails, type WorkDetail } from '../data/work-details';
 import { wikiDocs } from '../content/wiki/index';
 import { usePosts } from '../context/PostsContext';
 import { useSEO } from '../hooks/useSEO';
@@ -24,7 +25,13 @@ const privacyLabel: Record<string, string> = {
 
 export default function WorkDetailPage() {
   const { slug } = useParams<{ slug: string }>();
-  const work = slug ? findWork(slug) : undefined;
+  /* 摘要随入口加载；问题/方案/决策等重文本只在本详情路由按需并入。 */
+  const work = useMemo<Work & WorkDetail | undefined>(() => {
+    if (!slug) return undefined;
+    const summary = findWork(slug);
+    const detail = summary ? workDetails[summary.slug] : undefined;
+    return summary && detail ? { ...summary, ...detail } : undefined;
+  }, [slug]);
   const { allPosts } = usePosts();
   const index = work ? works.findIndex(item => item.slug === work.slug) : -1;
   const prev = index > 0 ? works[index - 1] : undefined;
@@ -61,6 +68,8 @@ export default function WorkDetailPage() {
   );
 
   if (!work || index < 0) return <NotFoundPage />;
+  const cover = work.evidence.find(item => item.kind === 'image' && item.src && !item.src.endsWith('.svg'));
+  const shownEvidence = cover ? work.evidence.filter(item => item !== cover) : work.evidence;
 
   return (
     <article className="work-detail">
@@ -110,12 +119,33 @@ export default function WorkDetailPage() {
         </div>
       </header>
 
+      {cover?.src && (
+        <figure className="work-cover">
+          <div className="work-cover__frame">
+            <img
+              src={asset(cover.src)}
+              alt={cover.caption ?? `${work.title} 封面`}
+              width={1600}
+              height={900}
+              decoding="async"
+            />
+            <span className="work-cover__corner work-cover__corner--tl" aria-hidden="true" />
+            <span className="work-cover__corner work-cover__corner--br" aria-hidden="true" />
+          </div>
+          <figcaption>
+            <span>{cover.caption ?? `${work.title} · 封面`}</span>
+            {cover.redacted && <em>示意</em>}
+            <span className="work-cover__label">COVER PLATE / 封面</span>
+          </figcaption>
+        </figure>
+      )}
+
       <div className="work-detail__grid">
         <main className="work-detail__main">
           <section className="work-section" id="evidence" aria-label="证据">
-            <SectionMark no="01" title="证据" en="EVIDENCE" aside={`${work.evidence.length} 项`} />
+            <SectionMark no="01" title="证据" en="EVIDENCE" aside={`${shownEvidence.length} 项`} />
             <div className="evidence-grid">
-              {work.evidence.map((item, itemIndex) => (
+              {shownEvidence.map((item, itemIndex) => (
                 <figure className={`evidence-card ${item.src ? 'evidence-card--media' : ''}`} key={`${item.kind}-${itemIndex}`}>
                   {item.src ? (
                     <img src={asset(item.src)} alt={item.caption ?? `${work.title} 证据`} loading="lazy" decoding="async" />

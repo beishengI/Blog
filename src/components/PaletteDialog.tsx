@@ -132,23 +132,24 @@ export default function PaletteDialog({ onClose }: { onClose: () => void }) {
   };
 
   const onKeyDown = (event: React.KeyboardEvent) => {
+    const onInput = event.target === inputRef.current;
     if (event.key === 'Escape') {
       event.preventDefault();
       onClose();
       return;
     }
-    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    if (onInput && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
       event.preventDefault();
       const delta = event.key === 'ArrowDown' ? 1 : -1;
       setActiveIndex(index => (results.length ? (index + delta + results.length) % results.length : 0));
       return;
     }
-    if (event.key === 'Home' || event.key === 'End') {
+    if (onInput && (event.key === 'Home' || event.key === 'End')) {
       event.preventDefault();
       setActiveIndex(event.key === 'Home' ? 0 : Math.max(0, results.length - 1));
       return;
     }
-    if (event.key === 'Enter') {
+    if (onInput && event.key === 'Enter') {
       event.preventDefault();
       execute(results[activeIndex]);
       return;
@@ -156,7 +157,7 @@ export default function PaletteDialog({ onClose }: { onClose: () => void }) {
     if (event.key === 'Tab') {
       const focusables = Array.from(
         panelRef.current?.querySelectorAll<HTMLElement>('input, button:not([disabled])') ?? []
-      );
+      ).filter(element => element.tabIndex >= 0);
       if (focusables.length === 0) return;
       const first = focusables[0];
       const last = focusables[focusables.length - 1];
@@ -223,10 +224,12 @@ export default function PaletteDialog({ onClose }: { onClose: () => void }) {
                   type="button"
                   role="option"
                   id={`cmd-option-${index}`}
+                  tabIndex={-1}
                   aria-selected={index === activeIndex}
                   className={`cmd__option ${index === activeIndex ? 'is-active' : ''}`}
                   onMouseDown={event => event.preventDefault()}
                   onMouseEnter={() => setActiveIndex(index)}
+                  onFocus={() => setActiveIndex(index)}
                   onClick={() => execute(command)}
                 >
                   <span className="cmd__option-title">{command.title}</span>

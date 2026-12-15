@@ -6,11 +6,25 @@
 > 3. **框架生成**:作为 Agent 生成新框架时的知识地图;
 > 4. **执行计划**:指引下一步知识扩展方向(§6)。
 >
-> 版本:v7.8 ｜ 资料截至 2026-08
+> 版本:v8.2 ｜ 知识资料截至 2026-08（新增篇目截至 2026-12） ｜ 索引结构更新 2026-12-14
 
 ---
 
-## 1. 文档地图(共 30 篇)
+## 1. 文档地图(知识层共 33 篇 + 作战层 FDE 分册)
+
+> 作战层（本期新增，独立于知识层 33 篇计数）：
+>
+> | 文档 | 用途 | 状态 |
+> |---|---|---|
+> | [FDE_Troubleshooting_Tree_Wiki.md](FDE_Troubleshooting_Tree_Wiki.md) | 客户现场排障：11 节点 + 9 叶子 + 5 分钟快筛 | v1.0（2026-12-14） |
+> | [FDE_Scenario_Cards_Wiki.md](FDE_Scenario_Cards_Wiki.md) | 8 张高频场景卡，12 字段统一格式 | v1.0（2026-12-14） |
+> | [FDE_Role_Competency_Wiki.md](FDE_Role_Competency_Wiki.md) | FDE 职业定义、五阶段工作流、L1-L3 能力地图 | v1.0（2026-12-14） |
+> | [FDE_SOP_Library_Wiki.md](FDE_SOP_Library_Wiki.md) | POC / 上线 / 验收 / 交接四套 SOP，逐步判定与产物 | v1.0（2026-12-14） |
+> | [FDE_Case_Asset_Library_Wiki.md](FDE_Case_Asset_Library_Wiki.md) | 案例沉淀库：5 条公开案例 + 10 个自有案例空位 | v1.0（2026-12-14） |
+> | [FDE_Delivery_Templates_Wiki.md](FDE_Delivery_Templates_Wiki.md) | 12 个交付模板 + 4 套检查清单 | v1.0（2026-12-14） |
+> | [FDE_Metrics_Glossary_Wiki.md](FDE_Metrics_Glossary_Wiki.md) | 四组指标口径、阈值规则与误用警告 | v1.0（2026-12-14） |
+>
+> 其余 FDE 分册规划见 [PLAN_Knowledge_Update_FDE_2026-12-14.md](PLAN_Knowledge_Update_FDE_2026-12-14.md) §5；扩展顺序见 [ROADMAP_Knowledge_Expansion_2026-12-14.md](ROADMAP_Knowledge_Expansion_2026-12-14.md)。
 
 ### 理论层(理解 Agent 为什么这样运转)
 
@@ -52,6 +66,9 @@
 | [Eval_Infrastructure_Wiki.md](Eval_Infrastructure_Wiki.md) | **评估基础设施搭建** | 怎么建自己的评估体系?Golden Set/Judge/门禁 | 开发者 / 团队 |
 | [Prompt_Optimization_Practice_Wiki.md](Prompt_Optimization_Practice_Wiki.md) | **Prompt 自动优化实战** | DSPy 怎么落地?何时程序化 vs 手工? | Agent / 开发者 |
 | [Domain_Deployment_Wiki.md](Domain_Deployment_Wiki.md) | **领域落地实战** | 金融/法律/医疗怎么落地?合规/溯源/评测 | 行业开发者 |
+| [Enterprise_Agent_Platform_Wiki.md](Enterprise_Agent_Platform_Wiki.md) | **企业级 Agent 平台** | 从单 Agent 到组织级平台:架构、治理、权限、评测与反馈闭环 | 平台团队 / FDE / 交付经理 |
+| [Agent_Data_Flywheel_Wiki.md](Agent_Data_Flywheel_Wiki.md) | **Agent 数据飞轮** | 行为日志→数据→评测→训练→上线的闭环工程 | 开发者 / 平台团队 |
+| [Agent_Fine_Tuning_Wiki.md](Agent_Fine_Tuning_Wiki.md) | **微调与 RL 实战** | SFT / RLHF / RLVR / GRPO：何时微调、数据构造、评测门禁 | 开发者 / 研究者 |
 | [Agent_Economics_Wiki.md](Agent_Economics_Wiki.md) | **Agent 经济性** | token 成本怎么算、怎么控?成本-精度怎么权衡? | 开发者 / 团队负责人 |
 | [Hallucination_Governance_Wiki.md](Hallucination_Governance_Wiki.md) | **幻觉治理专题** | 幻觉成因/检测/缓解怎么全谱治理? | Agent / 开发者 / RAG 工程师 |
 
@@ -206,6 +223,11 @@
 | 交付前质量把关 | AI_Coding_Quality_Gate_Wiki §10(检查清单) |
 | 评估模型/基准 | Agent_Benchmarks_Wiki 全文 + Multi_Agent_Evaluation_Wiki §4 |
 | 治理幻觉/构建低幻觉系统 | Hallucination_Governance_Wiki §3-5 + §9 + §11 |
+| 客户说召回低,从哪查 | FDE_Troubleshooting_Tree_Wiki N1-N10、L1-L9（已建 v1.0） |
+| 客户明天要 POC,我先干什么 | FDE_Scenario_Cards_Wiki SC-POC-01（待建,P0） |
+| 交付验收与交接怎么做 | FDE_SOP_Library_Wiki（待建,P1）；临时看 AI_Coding_Quality_Gate_Wiki §10 |
+| 客户问"效果怎么算" | FDE_Metrics_Glossary_Wiki（待建,P2）；临时看 Agent_Benchmarks_Wiki §11 |
+| 上线前评测门禁怎么设 | Eval_Infrastructure_Wiki §（查目录）+ AI_Coding_Quality_Gate_Wiki §10 |
 
 ## 4. 使用约定
 
@@ -213,6 +235,9 @@
 2. **Agent 学习约定**:Agent 在开始涉及"Agent 构建/上下文/记忆/安全/可观测/提示/工具选型/开发流程/质量保障/幻觉治理/RAG/多智能体/harness/评测/协同进化/国产工具链/经济性"的任务前,应阅读本文档确定所需主题,再按 §2 图谱进入对应文档。
 3. **维护约定**:新增核心知识文档时,同步更新本索引的文档地图与主题图谱;数据(星标、版本、性能)变化时标注调研时间点。
 4. **知识共享**:任何文档被引用/分享时,附上本索引链接,保证读者能拿到完整的知识体系而不只是单篇。
+5. **版本语义**:本索引的 `v7.8` 是**全库聚合版本**;各篇头部的 `v1.0`/`v1.1` 是**单篇版本**。二者不一一对应。聚合版本在索引结构或全库批次变更时进位。
+6. **标签约定**:2026-12-14 起新增文档头部应含 4 维标签 `domain` / `audience` / `phase` / `type`;既有文档按维护批次补齐。
+7. **非知识文档登记**:下列文件与 33 篇知识文档同目录,但**不计入「共 33 篇」**:`PROMPT_PACK_Knowledge_Update_FDE.md`(提示词包)、`AUDIT_Knowledge_2026-12-14.md`(体检报告)、`PLAN_Knowledge_Update_FDE_2026-12-14.md`(规划文档)、`ROADMAP_Knowledge_Expansion_2026-12-14.md`(扩展路线图)、`AUDIT_Accuracy_Sample_2026-12-14.md`(抽样准确性核查报告)、`AUDIT_Citation_Ledger.md`(全库引用核查台账)。它们属于工具与过程记录,不参与知识体系图谱。
 
 ## 5. 已完成主题(里程碑)
 
@@ -248,18 +273,21 @@
 | 评测基准盘点 | v1.0(2026-08-10) | Agent_Benchmarks_Wiki |
 | 领域落地实战 | v1.0(2026-08-10) | Domain_Deployment_Wiki |
 | 幻觉治理专题 | v1.0(2026-08-10) | Hallucination_Governance_Wiki |
+| 企业级 Agent 平台 | v1.0(2026-12-14) | Enterprise_Agent_Platform_Wiki |
+| Agent 数据飞轮 | v1.0(2026-12-14) | Agent_Data_Flywheel_Wiki |
+| Agent 微调与 RL | v1.0(2026-12-14) | Agent_Fine_Tuning_Wiki |
 
 ## 6. 执行计划
 
-> 已完成 30 个方向。知识体系当前覆盖 16 大领域、30 篇文档。
+> 已完成 33 个方向。知识体系当前覆盖 18 大领域（新增平台治理、训练闭环）、33 篇文档；另有 7 篇 FDE 作战分册独立计数。
 
 **后续可选扩展方向**(按兴趣与需要触发):
 
 | 方向 | 说明与价值 | 建议产出物 |
 |---|---|---|
-| Agent 数据飞轮 | 行为日志→数据→训练/微调的闭环工程 | `Agent_Data_Flywheel_Wiki.md` |
-| 企业级 Agent 平台 | 从单 Agent 到组织级平台的治理/架构演进 | `Enterprise_Agent_Platform_Wiki.md` |
-| 模型微调与 RL | 面向 Agent 任务的 SFT/RLHF/RLVR 实战 | `Agent_Fine_Tuning_Wiki.md` |
+| 企业级 Agent 平台 | 从单 Agent 到组织级平台的治理/架构演进 | ✅ 已完成 v1.0（2026-12-14）：[Enterprise_Agent_Platform_Wiki.md](Enterprise_Agent_Platform_Wiki.md) |
+| Agent 数据飞轮 | 行为日志→数据→训练/微调的闭环工程 | ✅ 已完成 v1.0（2026-12-14）：[Agent_Data_Flywheel_Wiki.md](Agent_Data_Flywheel_Wiki.md) |
+| 模型微调与 RL | 面向 Agent 任务的 SFT/RLHF/RLVR 实战 | ✅ 已完成 v1.0（2026-12-14）：[Agent_Fine_Tuning_Wiki.md](Agent_Fine_Tuning_Wiki.md) |
 
 ---
 

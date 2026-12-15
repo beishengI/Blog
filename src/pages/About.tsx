@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useConfig } from '../context/ConfigContext';
 import { PageHead, Seal, SectionMark, SliceMark } from '../components/report/primitives';
+import TimelineOrg from '../components/report/TimelineOrg';
 import { timeline } from '../data/showcase';
 import { asset } from '../showcase/parts';
 import { useSEO } from '../hooks/useSEO';
@@ -26,7 +27,14 @@ export default function About() {
       <div className="page-body">
         <section className="about-intro">
           <div className="about-portrait">
-            <img src={asset('/portrait-halftone.webp')} alt={`${site.name} · 半调肖像`} width={800} height={1000} />
+            <img
+              src={asset('/portrait-halftone-640.webp')}
+              srcSet={`${asset('/portrait-halftone-320.webp')} 320w, ${asset('/portrait-halftone-640.webp')} 640w, ${asset('/portrait-halftone.webp')} 800w`}
+              sizes="280px"
+              alt={`${site.name} · 半调肖像`}
+              width={800}
+              height={1000}
+            />
             <div className="plate__corner plate__corner--tl" aria-hidden="true" />
             <div className="plate__corner plate__corner--br" aria-hidden="true" />
             <div className="about-portrait__cap">
@@ -70,7 +78,7 @@ export default function About() {
                 <div className="timeline__when">{item.period}</div>
                 <div>
                   <h3 className="timeline__title">{item.title}</h3>
-                  <div className="timeline__org">{item.org}</div>
+                  <TimelineOrg item={item} />
                   <p className="timeline__body">{item.body}</p>
                 </div>
               </div>

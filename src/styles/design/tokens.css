@@ -10,15 +10,18 @@
   --paper-3: #eadfca;
   --ink: #1b1813;
   --ink-2: #4a4238;
-  --muted: #7b7060;
+  /* AA on paper / paper-2 / paper-3 (>4.5:1)：读数层不再靠猜。 */
+  --muted: #6b6050;
+  /* 石墨灯箱里的次级文字（纸面 muted 在暗底上会失真）。 */
+  --muted-on-dark: #a89b84;
   --line: #d8ccb6;
   --line-strong: #b7a78c;
 
   /* signal colours */
   --red: #b23a2a;
   --red-2: #d4633f;
-  --jade: #4f6f5e;
-  --amber: #b98431;
+  --jade: #476857;
+  --amber: #875a12;
 
   /* lightbox */
   --graphite: #12100d;

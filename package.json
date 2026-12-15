@@ -6,8 +6,10 @@
   "scripts": {
     "dev": "vite",
     "gen:rss": "node scripts/gen-rss.mjs",
-    "build": "npm run gen:rss && tsc -b && vite build && node scripts/check-bundle.mjs",
-    "build:pages": "npm run gen:rss && tsc -b && vite build --base=/Blog/ && node scripts/check-bundle.mjs",
+    "gen:graph": "node scripts/gen-wiki-graph.mjs",
+    "gen:covers": "node scripts/render-project-covers.mjs",
+    "build": "npm run gen:rss && npm run gen:graph && tsc -b && vite build && node scripts/check-bundle.mjs",
+    "build:pages": "npm run gen:rss && npm run gen:graph && tsc -b && vite build --base=/Blog/ && node scripts/check-bundle.mjs",
     "deploy:pages": "npm run build:pages && node scripts/deploy-pages.mjs",
     "preview": "vite preview",
     "check:content": "node scripts/validate-content.mjs",

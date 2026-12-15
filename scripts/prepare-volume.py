@@ -5,7 +5,7 @@
   prediction_results/<experiment>_labelmap/<case>.nii.gz
 
 输出（默认 public/showcase/volume）：
-  brats-intensity.jpg  8x8 瓦片图集，灰度 = 归一化 T1c 强度（体积小，慢链路也能快速上屏）
+  brats-intensity.webp 8x8 瓦片图集，灰度 = 归一化 T1c 强度（体积小，慢链路也能快速上屏）
   brats-labels.png     8x8 瓦片图集，灰度 = 标签 0/1/2/3（无损、NEAREST 采样）
   brats-atlas.json     体数据元信息（层数 / 网格 / 标签图例 / 来源）
 
@@ -114,10 +114,12 @@ def main() -> None:
             tumor_slices += 1
 
     args.out.mkdir(parents=True, exist_ok=True)
-    intensity_path = args.out / "brats-intensity.jpg"
+    intensity_path = args.out / "brats-intensity.webp"
     labels_path = args.out / "brats-labels.png"
-    Image.fromarray(intensity_atlas, mode="L").save(intensity_path, quality=88, subsampling=0, optimize=True)
+    Image.fromarray(intensity_atlas, mode="L").save(intensity_path, "WEBP", quality=82, method=6)
     Image.fromarray(label_atlas, mode="L").save(labels_path, optimize=True)
+    # 旧版 JPEG 图集不再引用，避免 dist 里留下重复资产
+    (args.out / "brats-intensity.jpg").unlink(missing_ok=True)
 
     meta = {
         "dataset": "ASNR-MICCAI BraTS 2023 GLI Challenge TrainingData（公开研究数据集，已脱敏）",
@@ -131,7 +133,7 @@ def main() -> None:
         "sourceShape": list(map(int, volume.shape)),
         "tumorSlices": tumor_slices,
         "tumorRatio": round(tumor_slices / SLICES, 3),
-        "channels": {"intensity": "T1c 强度 uint8（JPEG）", "labels": "标签 0/1/2/3（PNG，NEAREST）"},
+        "channels": {"intensity": "T1c 强度 uint8（WebP）", "labels": "标签 0/1/2/3（PNG，NEAREST）"},
         "labelLegend": {"1": "NET 非增强肿瘤", "2": "ED 水肿", "3": "ET 增强肿瘤"},
     }
     (args.out / "brats-atlas.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

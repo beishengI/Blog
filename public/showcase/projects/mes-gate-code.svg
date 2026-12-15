@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" width="480" height="270" font-family="'JetBrains Mono', Consolas, monospace">
+  <rect width="480" height="270" fill="#12100d"/>
+  <text x="16" y="20" font-size="8.5" fill="#9c8f7a">// 开工前序完备检查 · 只读 · 6~8 条聚合 SQL</text>
+
+  <g font-size="9" fill="#ede4d3">
+    <text x="16" y="42"><tspan fill="#d4633f">01</tspan>  station.enabled</text>
+    <text x="16" y="60"><tspan fill="#d4633f">02</tspan>  schedule.placed</text>
+    <text x="16" y="78"><tspan fill="#d4633f">03</tspan>  bom.master == DEFINED &amp;&amp; READY</text>
+    <text x="16" y="96"><tspan fill="#d4633f">04</tspan>  kit.gap(process) == 0</text>
+    <text x="16" y="114"><tspan fill="#d4633f">05</tspan>  pick.pending → 有货未发 / 无货</text>
+    <text x="16" y="132"><tspan fill="#9c8f7a">06</tspan>  carrier.status <tspan fill="#9c8f7a">// 2026-11 下线</tspan></text>
+  </g>
+
+  <line x1="16" y1="148" x2="464" y2="148" stroke="#352d22"/>
+
+  <text x="16" y="166" font-size="8.5" fill="#9c8f7a">// 报工口径</text>
+  <g font-size="9" fill="#ede4d3">
+    <text x="16" y="186">mes.report.mode  = <tspan fill="#d1a052">FINAL_SN</tspan></text>
+    <text x="16" y="204">customer_code    = <tspan fill="#d1a052">required</tspan></text>
+    <text x="16" y="222">completed_qty    += 1 <tspan fill="#9c8f7a">// 1 SN = 1 件</tspan></text>
+  </g>
+
+  <line x1="16" y1="238" x2="464" y2="238" stroke="#352d22"/>
+  <text x="16" y="255" font-size="8" fill="#9c8f7a">口径进 infra_config（60s 缓存）；幂等靠 (tenant_id, request_id)</text>
+  <text x="16" y="262" font-size="8" fill="#d4633f">重庆超力 · 追溯 MES / 2026.07 – 2026.11</text>
+</svg>

@@ -32,7 +32,7 @@ export default function Hero({
       <div className="shell">
         <div className="hero__meta">
           <div>
-            <div className="report-eyebrow">PERSONAL READING REPORT / BS-2026-10</div>
+            <div className="report-eyebrow">PERSONAL READING REPORT / BS-2026-12</div>
             <div className="report-meta" style={{ marginTop: 8 }}>
               <span>受检者 <b>{site.name}</b></span>
               <span>方向 <b>{site.role}</b></span>
@@ -42,7 +42,14 @@ export default function Hero({
           </div>
           <div className="hero__subject">
             <Link to="/about" className="subject-plate" aria-label="关于张栋栋">
-              <img src={asset('/portrait-halftone.webp')} alt="张栋栋 · 半调肖像" width={800} height={1000} />
+              <img
+                src={asset('/portrait-halftone-320.webp')}
+                srcSet={`${asset('/portrait-halftone-160.webp')} 160w, ${asset('/portrait-halftone-320.webp')} 320w, ${asset('/portrait-halftone-640.webp')} 640w`}
+                sizes="(max-width: 899px) 58px, 78px"
+                alt="张栋栋 · 半调肖像"
+                width={800}
+                height={1000}
+              />
               <span className="subject-plate__corner subject-plate__corner--tl" aria-hidden="true" />
               <span className="subject-plate__corner subject-plate__corner--br" aria-hidden="true" />
               <span className="subject-plate__cap">SUBJECT / 张栋栋</span>
@@ -61,8 +68,8 @@ export default function Hero({
                 <span className="hero-line"><span>跑起来。</span></span>
               </h1>
               <p className="hero__lead">
-                我是张栋栋，智能医学工程 2027 届。做过医学影像分割、32B 模型服务化、合同预审智能体，
-                也把 MES 与出租车平台从旧架构迁到新架构。算法、服务、交付，一条链路亲手跑完。
+                我是张栋栋，智能医学工程 2027 届。先在武汉做企业系统交付：出租车平台重构、重庆超力追溯 MES；
+                现在在福鑫数科做「AI + 医疗」产品。写代码，也进医院问需求。
               </p>
 
               <div className="hero__actions">
@@ -83,18 +90,27 @@ export default function Hero({
               </div>
 
               <button type="button" className="hero__mobile-plate" onClick={playFilm} aria-label="播放介绍片">
-                <img src={asset('/showcase/poster.jpg')} alt={`介绍片海报：${film.title}`} width={1600} height={900} />
+                <img
+                  src={asset('/showcase/poster.webp')}
+                  alt={`介绍片海报：${film.title}`}
+                  width={1600}
+                  height={900}
+                  loading="lazy"
+                  decoding="async"
+                />
                 <span className="hero__mobile-plate__overlay">
                   <span className="hero__mobile-plate__play">▶</span>
-                  <span>播放介绍片 {film.duration}</span>
-                  <small>{film.title} / {film.duration}</small>
+                  <span className="hero__mobile-plate__copy">
+                    <b>播放介绍片 {film.duration}</b>
+                    <small>{film.title} / 中英硬字幕</small>
+                  </span>
                 </span>
               </button>
 
               <div className="hero__facts" aria-label="关键证据">
                 <div className="hero__fact"><b>7</b><span>项工程项目</span></div>
-                <div className="hero__fact"><b>2</b><span>套企业系统</span></div>
-                <div className="hero__fact"><b>30</b><span>篇知识文档</span></div>
+                <div className="hero__fact"><b>2</b><span>段企业实习</span></div>
+                <div className="hero__fact"><b>40</b><span>篇知识文档</span></div>
                 <div className="hero__fact"><b>5</b><span>段能力链路</span></div>
               </div>
 
@@ -114,7 +130,7 @@ export default function Hero({
               </p>
               <div className="hero__printmarks" aria-hidden="true">
                 <span /> <span /> <span /> <span />
-                <b>BS-2026-10 / PLATE 01</b>
+                <b>BS-2026-12 / PLATE 01</b>
               </div>
             </div>
 

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="cover-base.css" />
+<style>
+.scp { background: radial-gradient(82% 95% at 96% -6%, rgba(223,165,94,.21), transparent 56%), linear-gradient(125deg, #17130f 0%, #0f0d0a 100%); }
+.scp .s-eyebrow { position: absolute; left: 78px; top: 126px; }
+.scp .s-mark { position: absolute; left: 68px; top: 150px; display: flex; align-items: baseline; gap: 17px; font-family: var(--serif); font-weight: 800; line-height: .85; letter-spacing: -.055em; color: var(--bone); }
+.scp .s-mark b { font-size: 214px; font-weight: 800; }
+.scp .s-mark em { font-style: normal; font-size: 129px; font-weight: 500; color: var(--amber); }
+.scp .s-sub { position: absolute; left: 82px; top: 370px; font-family: var(--mono); font-size: 16px; letter-spacing: .06em; color: var(--bone-dim); }
+.scp .s-sub b { font-family: var(--serif); font-size: 28px; font-weight: 700; color: var(--bone); }
+.scp .s-lead { position: absolute; left: 80px; top: 424px; width: 660px; font-family: var(--serif); font-size: 33px; font-weight: 700; line-height: 1.5; letter-spacing: -.01em; color: var(--bone); }
+.scp .s-lead em { font-style: normal; color: var(--red2); }
+.scp .s-lead span { display: block; margin-top: 8px; font-family: var(--sans); font-size: 17px; font-weight: 400; line-height: 1.65; color: rgba(237,228,211,.58); }
+.scp .s-quote { position: absolute; left: 80px; top: 590px; display: flex; align-items: baseline; gap: 14px; }
+.scp .s-quote i { font-style: normal; font-family: var(--hand); font-size: 34px; color: var(--amber); }
+.scp .s-quote span { font-family: var(--mono); font-size: 10px; letter-spacing: .08em; color: rgba(237,228,211,.45); }
+.scp .s-map { position: absolute; left: 854px; top: 124px; width: 682px; }
+.scp .s-map-head { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 12px; border-bottom: 1px solid rgba(237,228,211,.24); font-family: var(--mono); font-size: 13px; letter-spacing: .14em; color: rgba(237,228,211,.5); }
+.scp .s-map-head b { font-weight: 500; color: var(--bone); }
+.scp .s-cols { display: grid; grid-template-columns: 98px repeat(5, 1fr); gap: 7px; margin-top: 13px; align-items: center; }
+.scp .s-col { font-family: var(--mono); font-size: 9px; letter-spacing: .08em; color: rgba(237,228,211,.42); text-align: center; }
+.scp .s-rowlabel { font-family: var(--mono); font-size: 10px; letter-spacing: .08em; color: var(--bone-dim); white-space: nowrap; }
+.scp .s-cell { position: relative; height: 39px; border: 1px solid rgba(237,228,211,.2); background: rgba(237,228,211,.035); }
+.scp .s-cell::before { content: ""; position: absolute; left: 7px; top: 7px; width: 5px; height: 5px; border-radius: 50%; background: rgba(223,165,94,.75); }
+.scp .s-cell::after { content: ""; position: absolute; right: 7px; bottom: 7px; width: 17px; height: 2px; background: rgba(237,228,211,.16); }
+.scp .s-cell:nth-child(4n+2) { background: rgba(223,165,94,.1); border-color: rgba(223,165,94,.36); }
+.scp .s-cell:nth-child(4n+3) { background: rgba(18,16,13,.25); }
+.scp .s-cell.is-gate { border-color: var(--red2); box-shadow: inset 0 0 0 1px rgba(224,112,75,.35); }
+.scp .s-cell.is-gate::before { background: var(--red2); }
+.scp .s-maplegend { display: flex; justify-content: space-between; gap: 12px; margin-top: 9px; font-family: var(--mono); font-size: 9px; letter-spacing: .05em; color: rgba(237,228,211,.42); }
+.scp .s-flow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 7px; margin-top: 15px; padding-top: 13px; border-top: 1px solid rgba(237,228,211,.17); font-family: var(--mono); font-size: 11px; letter-spacing: .02em; color: var(--bone-dim); }
+.scp .s-flow span { padding: 3px 6px; border: 1px solid rgba(237,228,211,.22); }
+.scp .s-flow span.hot { border-color: var(--amber); color: var(--amber); }
+.scp .s-flow i { font-style: normal; color: var(--red2); }
+.scp .s-chips { display: flex; flex-wrap: wrap; gap: 6px 8px; margin-top: 12px; }
+.scp .s-chips span { font-family: var(--mono); font-size: 10px; letter-spacing: .04em; color: rgba(237,228,211,.64); padding: 3px 7px; border: 1px solid rgba(237,228,211,.15); }
+.scp .s-chips span b { color: var(--jade); font-weight: 500; }
+.scp .s-metrics { position: absolute; left: 78px; right: 64px; top: 648px; display: flex; gap: 54px; align-items: flex-start; padding-top: 14px; border-top: 1px solid rgba(237,228,211,.24); }
+.scp .s-metric { display: flex; flex-direction: column; gap: 4px; }
+.scp .s-metric b { font-family: var(--serif); font-size: 47px; font-weight: 700; line-height: .95; letter-spacing: -.03em; color: var(--bone); }
+.scp .s-metric b.amber { color: var(--amber) !important; }
+.scp .s-metric span { font-family: var(--mono); font-size: 11px; letter-spacing: .04em; color: rgba(237,228,211,.5); }
+.scp .s-sec { position: absolute; right: 64px; top: 664px; width: 440px; text-align: right; font-family: var(--mono); font-size: 11px; line-height: 2; letter-spacing: .04em; color: rgba(237,228,211,.55); }
+.scp .s-sec b { color: var(--jade); font-weight: 500; }
+.scp .watermark { right: 20px; top: 686px; font-size: 226px; }
+.scp .footbar { bottom: 28px; }
+</style>
+</head>
+<body>
+<div class="cover scp">
+  <div class="grid"></div><div class="grain"></div>
+  <div class="rule-top"></div>
+  <div class="topbar"><span><b>P-07</b> / 检查所见 · STUDY REPORT</span><span>SCP 跨账号取数 MVP <b class="red">/</b> RPA × Dify <b>/</b> BS-2026-12</span></div>
+  <div class="s-eyebrow eyebrow">COLLECTION PIPELINE / 跨账号取数 MVP</div>
+  <div class="s-mark"><b>4</b><em>×</em><b>5</b></div>
+  <div class="s-sub"><b>4 个账号 × 5 个切片</b> · 4 台现役办公机 · 串行采集</div>
+  <div class="s-lead">RPA 只做执行，Dify 只做总控，<br /><em>人只做登录。</em><span>不让大模型直接点 UI：GUI Agent 成功率 12–20%，企业要 99%+。</span></div>
+  <div class="s-quote"><i>“冲突两边留，绝不静默合并。”</i><span>— 决策 01</span></div>
+  <div class="s-map">
+    <div class="s-map-head"><b>SLICE PLAN / 轮次编排示意</b><span>PHASE 1 · 合成数据</span></div>
+    <div class="s-cols">
+      <span></span><span class="s-col">切片 01</span><span class="s-col">切片 02</span><span class="s-col">切片 03</span><span class="s-col">切片 04</span><span class="s-col">切片 05</span>
+      <span class="s-rowlabel">账号 01</span><span class="s-cell"></span><span class="s-cell"></span><span class="s-cell"></span><span class="s-cell"></span><span class="s-cell"></span>
+      <span class="s-rowlabel">账号 02</span><span class="s-cell"></span><span class="s-cell"></span><span class="s-cell"></span><span class="s-cell"></span><span class="s-cell"></span>
+      <span class="s-rowlabel">账号 03</span><span class="s-cell"></span><span class="s-cell"></span><span class="s-cell"></span><span class="s-cell"></span><span class="s-cell"></span>
+      <span class="s-rowlabel">账号 04</span><span class="s-cell"></span><span class="s-cell"></span><span class="s-cell"></span><span class="s-cell"></span><span class="s-cell is-gate"></span>
+    </div>
+    <div class="s-maplegend"><span>每格 = 1 个 chunk · 断点续采</span><span>末格 → oracle 硬判据</span></div>
+    <div class="s-flow"><span class="hot">Dify 总控</span><i>→</i><span>RPA 串行</span><i>→</i><span>chunk</span><i>→</i><span>merge / verify</span><i>→</i><span class="hot">oracle</span><i>→</i><span>汇总</span></div>
+    <div class="s-chips"><span><b>SHA-256</b> 哈希链</span><span>审计四要素</span><span>冲突两边留</span><span>G-1 / G-2 闸门</span><span>UIA / OCR 降级</span></div>
+  </div>
+  <div class="s-metrics">
+    <div class="s-metric"><b>66</b><span>测试全绿</span></div>
+    <div class="s-metric"><b>14</b><span>条 ADR</span></div>
+    <div class="s-metric"><b>3 周</b><span>MVP 可行性结论</span></div>
+    <div class="s-metric"><b class="amber">≈0</b><span>许可费 · 开源 A 轨</span></div>
+  </div>
+  <div class="s-sec"><b>oracle 硬判据</b> · 合计 / 行数 / 抽样 + 勾稽<br />Phase 1 · 合成数据全链路可运行</div>
+  <div class="watermark">P-07</div>
+  <div class="footbar"><span>示意图 / EVIDENCE MAP · 来源：MVP 方案 v2 / CODEBUDDY.md · Phase 1 合成数据，无客户数据</span><span>PLATE 07 / 07 · 读片报告</span></div>
+</div>
+</body>
+</html>

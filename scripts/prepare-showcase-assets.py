@@ -70,6 +70,7 @@ def main() -> None:
         img = Image.open(SOURCES["contract"])
         img = cover_resize(img, (1600, 900))
         save_jpg(img, PROJ / "contract-report.jpg", 85)
+        save_webp(img, PROJ / "contract-report.webp", 84)
 
     # ---- P-02 Lite-Mamba MRI plate (public BraTS imagery; keep 3 panels) ----
     if SOURCES["lite"].exists():
@@ -88,6 +89,7 @@ def main() -> None:
         # Light unsharp so text stays readable after scaling.
         crop = crop.filter(ImageFilter.SHARPEN)
         save_jpg(crop, PROJ / "mes-workbench.jpg", 84)
+        save_webp(crop, PROJ / "mes-workbench.webp", 84)
 
     # ---- P-05 taxi: architecture SVG, replace client name ----
     if SOURCES["taxi"].exists():
@@ -123,6 +125,7 @@ def main() -> None:
     draw.rectangle((120, 170, 1480, 730), outline="#3A3227", width=2)
     # Keep the poster image-only: the player overlay carries title / duration / labels.
     save_jpg(poster, OUT / "poster.jpg", 88)
+    save_webp(poster, OUT / "poster.webp", 82)
 
     # ---- OG cover 1200x630: designed for link previews ----
     og = Image.new("RGB", (1200, 630), "#12100D")
@@ -151,6 +154,15 @@ def main() -> None:
 """
     (ROOT / "public" / "favicon.svg").write_text(favicon, encoding="utf-8")
     MANIFEST.append({"output": "public/favicon.svg", "bytes": (ROOT / "public" / "favicon.svg").stat().st_size})
+
+    # ---- contact QR: 240px web copy; the 600px original stays for print/PDF ----
+    qr_src = ROOT / "public" / "wechat-qr.png"
+    if qr_src.exists():
+        qr = Image.open(qr_src).convert("L").resize((240, 240), Image.Resampling.LANCZOS)
+        qr = qr.point(lambda p: 0 if p < 180 else 255).convert("1")
+        qr_path = ROOT / "public" / "wechat-qr-240.png"
+        qr.save(qr_path, "PNG", optimize=True)
+        MANIFEST.append({"output": "public/wechat-qr-240.png", "bytes": qr_path.stat().st_size})
 
     (OUT / "MANIFEST.json").write_text(json.dumps(MANIFEST, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(MANIFEST, ensure_ascii=False, indent=2))

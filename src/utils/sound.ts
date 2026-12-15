@@ -50,12 +50,29 @@ function ensureCtx(): AudioContext | null {
  * - tick: 切换检查项，两个短音
  * - open: 打开影片/重要动作，三个音
  */
-export function playScanTone(kind: 'tick' | 'open' = 'tick'): void {
+export function playScanTone(kind: 'tick' | 'open' | 'stamp' = 'tick'): void {
   const audio = ensureCtx();
   if (!audio) return;
   const now = audio.currentTime;
   if (now - lastPlay < 0.06) return;
   lastPlay = now;
+
+  if (kind === 'stamp') {
+    /* 回执盖章：一记短促的纸面落印，不是扫描动机的第三个音。 */
+    const osc = audio.createOscillator();
+    const gain = audio.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(182, now);
+    osc.frequency.exponentialRampToValueAtTime(72, now + 0.14);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.065, now + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+    osc.connect(gain);
+    gain.connect(audio.destination);
+    osc.start(now);
+    osc.stop(now + 0.24);
+    return;
+  }
 
   const notes = kind === 'open' ? [523.25, 783.99, 1046.5] : [659.25, 987.77];
   notes.forEach((freq, index) => {

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>张栋栋 - FDE / 全栈开发工程师</title>
+<style>
+  @page { size: A4; margin: 0; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --ink: #17181c;
+    --ink-2: #3a3d44;
+    --muted: #6b7078;
+    --line: #c9ccd2;
+    --blue: #1f4fa8;
+    --blue-2: #2f6bd8;
+    --paper: #ffffff;
+  }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Segoe UI", Arial, sans-serif;
+    color: var(--ink); background: var(--paper);
+    font-size: 10.8px; line-height: 1.48;
+  }
+  .sheet { width: 210mm; min-height: 297mm; padding: 8mm 10mm 6mm; background: #fff; }
+  b, strong { font-weight: 700; }
+  a { color: var(--blue-2); text-decoration: none; }
+
+  .header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .header .info { flex: 1; min-width: 0; }
+  h1 { font-size: 30px; letter-spacing: 1px; font-weight: 700; line-height: 1.1; }
+  .target { font-size: 13px; margin: 3px 0 4px; color: var(--ink); }
+  .target b { color: var(--blue); }
+  .hline { font-size: 10.5px; color: var(--ink-2); margin-bottom: 1px; }
+  .hline .sep { color: #a3a7ad; margin: 0 4px; }
+  .portrait {
+    width: 22mm; height: 27.5mm; object-fit: cover; flex: 0 0 auto;
+    filter: grayscale(1) contrast(1.06); border: 1px solid #c9ccd2;
+  }
+
+  h2 {
+    font-size: 12.6px; font-weight: 700; letter-spacing: 1px; color: var(--blue);
+    margin: 6.6px 0 3px; padding-left: 7px; position: relative;
+    border-bottom: 0.8px solid var(--line); padding-bottom: 2px;
+  }
+  h2::before {
+    content: ""; position: absolute; left: 0; top: 0.8px; bottom: 2.4px;
+    width: 3.2px; background: var(--blue);
+  }
+  h2 .en { float: right; font-size: 8.4px; letter-spacing: 1.6px; color: var(--muted); font-weight: 400; }
+
+  .lead { text-align: justify; color: var(--ink-2); }
+  .org { display: flex; justify-content: space-between; align-items: baseline; margin-top: 4px; }
+  .org .name { font-weight: 700; font-size: 11.4px; }
+  .org .name .tag { font-weight: 400; color: var(--ink-2); font-size: 10.1px; }
+  .org .date { color: var(--ink-2); font-size: 10px; white-space: nowrap; }
+  .tech { color: var(--muted); font-size: 10px; margin: 1px 0 2px; }
+  ul { list-style: none; }
+  li { position: relative; padding-left: 11px; margin-bottom: 1.3px; text-align: justify; }
+  li::before { content: "▪"; position: absolute; left: 0; top: -0.8px; color: var(--blue); font-size: 9px; }
+  .hl { color: var(--blue); font-weight: 700; }
+
+  .footer {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin-top: 6px; padding-top: 4px; border-top: 0.8px solid var(--line);
+  }
+  .footer .note { font-size: 9px; color: var(--muted); line-height: 1.5; }
+  .footer .qr { display: flex; align-items: center; gap: 6px; }
+  .footer .qr img { width: 15mm; height: 15mm; border: 1px solid var(--line); padding: 1px; background: #fff; }
+  .footer .qr span { font-size: 8.6px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <div class="header">
+    <div class="info">
+      <h1>张栋栋</h1>
+      <div class="target"><b>求职意向：FDE / 全栈开发工程师</b>｜AI 应用交付 · 2027 届本科</div>
+      <div class="hline">电话 153****3881<span class="sep">|</span>邮箱 1611045292@qq.com<span class="sep">|</span>湖北·武汉（全国均可）</div>
+      <div class="hline">GitHub github.com/beishengI<span class="sep">|</span>个人知识库（40 篇）beishengi.github.io/Blog</div>
+    </div>
+    <img class="portrait" src="../../public/portrait-halftone.webp" alt="">
+  </div>
+
+  <p class="lead" style="margin-top:3px"><b>个人定位：</b>医学 + 计算机双背景，2 段 AI 实习；能全栈开发、驻场交付，也能训模型、调推理服务。</p>
+
+  <h2>教育背景 <span class="en">EDUCATION</span></h2>
+  <div class="org">
+    <span class="name">湖北医药学院 <span class="tag">— 智能医学工程（医学 + 计算机交叉）｜本科（2027 届）</span></span>
+    <span class="date">2023.09 – 2027.06</span>
+  </div>
+  <p class="lead">核心课程：Python 程序设计、Web 开发技术及应用、机器学习及应用、数据挖掘、大数据关键技术、数据库系统原理｜公卫院新媒体技术部负责人</p>
+  <p class="lead">荣誉：国家奖学金（全国普通本专科生前 0.2%）、国家励志奖学金 ×2、校特等奖学金（全校前 0.5%）、优秀学生干部；DMI 2026 国际会议论文登刊（第三作者）；全国 4C Web 开发挑战赛国赛三等奖、软件测试大赛国赛三等奖、数学建模省二等奖。</p>
+
+  <h2>工作经历 <span class="en">EXPERIENCE</span></h2>
+  <div class="org">
+    <span class="name">福鑫数科（武汉）人工智能有限公司 <span class="tag">— AI 产品工程师｜AI + 医疗</span></span>
+    <span class="date">2026.11 – 至今</span>
+  </div>
+  <ul>
+    <li>参与某市中医院三条已上线医疗 AI 产品线（生成式电子病历、病历内涵质控、AI 智能预问诊）的需求调研、PRD、测试验收与现场上线，跨研发 / 信息科 / 临床科室推进；另参与某省级直属医院项目前期需求调研与系统演示汇报。</li>
+  </ul>
+
+  <div class="org">
+    <span class="name">武汉引力云科技有限公司 <span class="tag">— 全栈开发工程师｜AI + 工业</span></span>
+    <span class="date">2026.06 – 2026.11</span>
+  </div>
+  <ul>
+    <li>面向制造业的数字化系统服务商。合同预审 AI 产品 0→1 主责落地（7 周）；MES 项目参与全流程开发，完成现场需求澄清（7 条痛点 / 14 条问题）并设计工单多状态机；驻场开发出租车平台重构迁移（92 张表 / 6.9 万条数据 / 5.1G 附件、无备份），3 个月零丢失切换。</li>
+  </ul>
+
+  <h2>项目经历 <span class="en">PROJECTS</span></h2>
+  <div class="org">
+    <span class="name">医疗 AI 产品线 <span class="tag">— 某市中医院 · 三款均已上线｜需求分析 · PRD · 规则配置 · 测试验收</span></span>
+    <span class="date">2026.11 – 至今</span>
+  </div>
+  <ul>
+    <li><b>生成式 AI 电子病历：</b>按「三层角色 × 四类范围 × 六类需求」梳理诉求并排出需求统计表，独立写完 PRD 和系统功能测试记录报告；门诊侧走诊间对话实时转写生成病历、副屏伴随辅助诊疗，住院侧走预问诊采集 + 预病历跑批 + 移动查房，覆盖入院记录、首程、查房记录、出院小结，并配文书时效性质控；生成链路做成「工作流 / 提示词」双路径，拆读现有 System / User Prompt 后重排工作流编排。发版线定在<span class="hl">重点医生使用率 ≥ 80%、修改率 &lt; 20%</span>；测试查出功能缺陷 5 处、SQL 报错 2 处，其中 HIS 接口异常导致病历同步不到医生端的 1 处已定位并推动修复。</li>
+    <li><b>病历内涵质控系统：</b>设计「机器初审 → 科室处置 → 院级裁定 → 医生整改」人机闭环与三级卡控，误报必须填原因并自动沉淀为规则负样本；住院线按运行 / 提交 / 终末三阶段质控并区分科级与院级审批，门诊线单设质控中心与报表口径；对照《福建省住院病历质量评定表》逐项配规则，摸清已部署模型的 context_window 与 token 上限，完成医生端部署与字段—HIS 映射核对；操作手册与培训手册按五类角色拆分内容与课时。</li>
+    <li><b>AI 智能预问诊：</b>把原选项式问答改成语音转文字的对话式问诊，<span class="hl">完成率 30–40% → 80%</span>；门诊线由掌上医院挂号后扫码进入、结果供医生接诊时引入，住院线由入院前填报汇入预病历初稿；接口与 HIS / EMR / 掌医对接并全链路 SM2 加密；排查趋势分析页数据异常与「未同步医生端」缺陷，定位为 HIS 接口报错并上报跟踪。</li>
+  </ul>
+
+  <div class="org">
+    <span class="name">企业合同预审辅助智能体 <span class="tag">— 某石油研究所 · 主责落地 0→1｜AI 方案设计 · 效果评测 · 兜底设计</span></span>
+    <span class="date">2026.06 – 2026.07</span>
+  </div>
+  <ul>
+    <li>客户签合同前需人工比对谈判记录、技术协议、合同草案三份文件，金额税率最易看漏；判定结果必须确定、可解释，7 周内 0→1 交付。架构拆成三层：大模型只负责抽取字段、对齐口径，判断一律下沉自研 Java 规则引擎，外套五道防幻觉与白盒溯源护栏；规则用 DSL 写，52+ 算子 / 20 模板，新增合同类型不改代码。</li>
+    <li>同一输入重复判定零翻转，单字段判定 <span class="hl">&lt;100ms</span>（原 LLM 方案 10–30s），三单预审 30–90s 出报告；字段编造率 <span class="hl">9.8% → 0</span>，对抗测试通过率 <span class="hl">80% → 95.7%</span>，核心字段准确率 <span class="hl">84.0%</span>（50 份真实合同对照）。</li>
+  </ul>
+
+  <div class="org">
+    <span class="name">基于 Mamba 的多模态 MRI 脑肿瘤分割方法轻量化设计与实现 <span class="tag">— 本科毕业设计 · 在研｜模型设计 · 消融实验</span></span>
+    <span class="date">2026.07 – 2027.04</span>
+  </div>
+  <ul>
+    <li>设计 MHLS-Net：MAS 模块对四模态做自适应加权融合，HLMCB 把轻量卷积与 Mamba 长距离建模合到一起，AGD 在解码端滤除跳跃连接背景噪声，输出 WT / TC / ET 三区域；在 A800 集群完成 16 组对照与消融。<b>Lite-Mamba w=0.75</b> 参数 <span class="hl">67.7M → 10.9M（↓83.9%）</span>、算力 ↓86.5%，Dice 0.879（仅降 0.97pt），HD95 4.73 优于基线 4.92；配套 Dice / HD95 / 参数量 / FLOPs / FPS / 显存六维评价体系。</li>
+  </ul>
+
+  <div class="org">
+    <span class="name">AI 医学影像平台与大模型推理服务优化 <span class="tag">— 独立负责 · 已开源｜全栈 · AI Infra</span></span>
+    <span class="date">2026</span>
+  </div>
+  <ul>
+    <li>单卡 A800 私有化部署 Qwen3-VL-32B + BGE-M3，对外提供 OpenAI 兼容 API 与 SSE 流式，业务侧不用改一行代码；自研请求级遥测逐条记录时延 / token / GPU / 显存共 171 条，并在 H800 与昇腾 910B 完成量化加速；配套 FastAPI + Vue3 平台支持 .nii.gz 在线推理、三视图浏览与报告导出。</li>
+    <li>实测非流式端到端 <span class="hl">2.5–9.4s</span>、Embedding <span class="hl">18–190ms</span>、显存约 70GB / 80GB；据此定位吞吐短板，给出 vLLM 的 PagedAttention 与 continuous batching、量化腾出 KV Cache、prefix caching 三条优化路径。</li>
+  </ul>
+
+  <h2>专业技能 <span class="en">SKILLS</span></h2>
+  <ul>
+    <li><b>产品能力：</b>需求调研与访谈、需求分类与优先级、PRD / 操作手册 / 培训手册 / 测试报告、流程图与结构化表达（XMind、Visio、ProcessOn）、竞品调研、AI 效果指标设计（准确率 / 召回 / 幻觉率 / 使用率 / 修改率）、人机协同与兜底</li>
+    <li><b>AI 技术认知：</b>大模型应用方案（Prompt 工程、RAG 知识库、Agent 编排、多模态交互）、模型能力边界与时延 / 成本 / 合规权衡；推理部署与优化（vLLM、量化、KV Cache / PagedAttention、continuous batching）</li>
+    <li><b>AI 辅助工具：</b>Cursor、GitHub Copilot、Claude Code、Codex 等 AI 编程工具，用于需求拆解、原型验证与代码生成</li>
+    <li><b>数据、工程与证书：</b>SQL、Python 数据分析、ECharts、低代码平台（表单引擎）；Python（FastAPI）、Java（Spring Boot 3）、TypeScript、Vue3；Git、Docker、Linux；医院信息系统（HIS / EMR / LIS / PACS / CIS）、工业软件（ERP / MOM / MES、WMS / QMS / SRM）；CET-4、Python 二级、Prompt 认证</li>
+  </ul>
+
+  <div class="footer">
+    <div class="note">
+      更多项目案例：beishengi.github.io/Blog/work<br>
+      论文：DMI 2026 国际会议（第三作者）· FAIA / IOS Press
+    </div>
+    <div class="qr">
+      <img src="../../public/wechat-qr.png" alt="微信二维码">
+      <span>微信<br>扫码添加</span>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

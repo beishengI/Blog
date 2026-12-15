@@ -1,0 +1,61 @@
+/* ============================================================
+   交互可达性收口 / Focus, touch targets & hit areas
+   最后加载：只覆盖焦点环与触屏命中区，不改基础视觉节奏。
+   ============================================================ */
+
+/* 输入框此前被 input:focus { outline:none } 压掉了键盘焦点环。 */
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 3px;
+}
+.ed-search__field input:focus-visible { border-bottom-color: var(--red); }
+.cmd__field input:focus-visible { outline-offset: 2px; }
+
+@media (max-width: 960px) {
+  .ed-band__brand { min-height: 44px; align-items: center; }
+  .ed-band__util {
+    min-height: 44px;
+    min-width: 44px;
+    justify-content: center;
+    padding-inline: 8px;
+  }
+}
+
+@media (max-width: 620px) {
+  .ed-band__inner { gap: 8px; }
+  .ed-band__utils { gap: 2px; }
+}
+
+.ed-menu__util { min-height: 44px; padding: 10px 14px; }
+.ed-menu__foot a { display: inline-flex; align-items: center; min-height: 44px; }
+.ed-search__close {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 44px; min-height: 44px; padding: 8px 12px;
+}
+.ed-search__quick { gap: 2px 14px; }
+.ed-search__quick a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; margin-inline: -4px; }
+.cmd__close {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 44px; min-height: 44px; padding: 6px 12px;
+}
+.cmd__option { min-height: 44px; padding-block: 10px; }
+
+@media (max-width: 900px) {
+  .kgraph__mini { height: 44px; padding-inline: 12px; }
+  .kgraph__tabs button { min-height: 44px; padding-block: 10px; }
+  .kchip { min-height: 44px; padding: 8px 10px; }
+  .kgraph__search input { height: 44px; }
+  .kgraph__search svg { top: 16px; }
+  .kgraph__zoom button { width: 44px; height: 44px; font-size: 15px; }
+  .kgraph__zoom { left: 10px; bottom: 10px; }
+  .kgraph__coord { display: none; }
+}
+
+.knode__hit { fill: transparent; pointer-events: all; }
+
+@media (pointer: coarse) {
+  .reader-slip__redo { min-height: 40px; padding: 8px 6px; }
+  .ed-band__util, .ed-menu__util, .ed-search__close, .cmd__close { touch-action: manipulation; }
+}

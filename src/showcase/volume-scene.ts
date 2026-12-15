@@ -1,4 +1,30 @@
-import * as THREE from 'three';
+import {
+  AdditiveBlending,
+  BoxGeometry,
+  ClampToEdgeWrapping,
+  Color,
+  DataTexture,
+  DoubleSide,
+  EdgesGeometry,
+  Group,
+  InstancedBufferAttribute,
+  InstancedMesh,
+  LineBasicMaterial,
+  LineSegments,
+  LinearFilter,
+  Material,
+  Matrix4,
+  Mesh,
+  NearestFilter,
+  NormalBlending,
+  PerspectiveCamera,
+  PlaneGeometry,
+  Scene,
+  ShaderMaterial,
+  Texture,
+  TextureLoader,
+  WebGLRenderer,
+} from 'three';
 import { scanFragment, scanVertex, sliceFragment, sliceVertex } from './volume-shaders';
 
 export interface VolumeTheme {
@@ -9,16 +35,25 @@ export interface VolumeTheme {
   amber: string;
 }
 
+export interface VolumeAtlas {
+  intensityUrl: string;
+  labelsUrl: string;
+  grid: number;
+  /** 入口 / 组件提前加载的 Image；命中时可省掉一次解码等待 */
+  intensityImage?: HTMLImageElement;
+  labelsImage?: HTMLImageElement;
+}
+
 export interface VolumeSceneOptions {
   slices?: number;
   maxDpr?: number;
-  /** 真实切片图集（强度 + 标签两路）；缺省或加载失败时退回程序化体数据 */
-  atlas?: { intensityUrl: string; labelsUrl: string; grid: number };
-  /** 图集解码完成、真实数据真正上屏时回调 */
+  /** 强度 + 标签两路图集解码完成、真实数据真正上屏时回调 */
   onDataReady?: () => void;
 }
 
 export interface VolumeScene {
+  /** 异步挂载真实图集；不改实例数，不重建场景。失败时保持程序化体数据 */
+  loadAtlas(atlas: VolumeAtlas): void;
   setTheme(theme: VolumeTheme): void;
   /** null = 恢复自动往返扫描；0..1 = 手动锁定扫描深度 */
   setScan(value: number | null): void;
@@ -43,7 +78,7 @@ export function createVolumeScene(
   options: VolumeSceneOptions = {}
 ): VolumeScene {
   const count = options.slices ?? 64;
-  const renderer = new THREE.WebGLRenderer({
+  const renderer = new WebGLRenderer({
     canvas,
     antialias: true,
     alpha: false,
@@ -51,144 +86,162 @@ export function createVolumeScene(
   });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, options.maxDpr ?? 2));
 
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#12100d');
+  const scene = new Scene();
+  scene.background = new Color('#12100d');
 
-  const camera = new THREE.PerspectiveCamera(33, 1, 0.1, 60);
+  const camera = new PerspectiveCamera(33, 1, 0.1, 60);
   camera.position.set(0, 3.9, 4.3); // 约 42° 俯角：能看清每一层切片，而不是侧视一团雾
   camera.lookAt(0, 0, 0);
 
-  const group = new THREE.Group();
+  const group = new Group();
   scene.add(group);
 
-  const geometry = new THREE.PlaneGeometry(2.2, 2.2);
+  const geometry = new PlaneGeometry(2.2, 2.2);
   geometry.rotateX(-Math.PI / 2); // 平放到 XZ，沿 Y 堆叠成体积
 
   const indices = new Float32Array(count);
   // 1x1 占位纹理：图集加载完成前着色器也能安全采样（走程序化分支）
-  const placeholder = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
+  const placeholder = new DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
   placeholder.needsUpdate = true;
-  const labelPlaceholder = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
+  const labelPlaceholder = new DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
   labelPlaceholder.needsUpdate = true;
-  const material = new THREE.ShaderMaterial({
+  const material = new ShaderMaterial({
     vertexShader: sliceVertex,
     fragmentShader: sliceFragment,
     uniforms: {
-      uBone: { value: new THREE.Color('#ede4d3') },
-      uRed: { value: new THREE.Color('#d4633f') },
-      uBase: { value: new THREE.Color('#12100d') },
-      uJade: { value: new THREE.Color('#4f6f5e') },
-      uAmber: { value: new THREE.Color('#b98431') },
+      uBone: { value: new Color('#ede4d3') },
+      uRed: { value: new Color('#d4633f') },
+      uBase: { value: new Color('#12100d') },
+      uJade: { value: new Color('#4f6f5e') },
+      uAmber: { value: new Color('#b98431') },
       uScan: { value: 0.5 },
       uOpacity: { value: 1 },
       uAtlas: { value: placeholder },
       uLabels: { value: labelPlaceholder },
       uHasData: { value: 0 },
       uSlices: { value: count },
-      uGrid: { value: options.atlas?.grid ?? 8 },
+      uGrid: { value: 8 },
     },
     // 实体片堆：alphaTest 裁切轮廓 + 深度遮挡，近处切片挡住远处，
-    // 每一层都清晰可读；不用加法混合（48 层叠加必然成一团雾）。
+    // 每一层都清晰可读；不用加法混合（64 层叠加必然成一团雾）。
     transparent: false,
     alphaTest: 0.5,
     alphaToCoverage: false,
     depthWrite: true,
-    blending: THREE.NormalBlending,
-    side: THREE.DoubleSide,
+    blending: NormalBlending,
+    side: DoubleSide,
   });
 
-  const slices = new THREE.InstancedMesh(geometry, material, count);
-  const matrix = new THREE.Matrix4();
+  const slices = new InstancedMesh(geometry, material, count);
+  const matrix = new Matrix4();
   for (let i = 0; i < count; i += 1) {
     const t = count === 1 ? 0.5 : i / (count - 1);
     indices[i] = t;
     matrix.makeTranslation(0, -HALF_HEIGHT + t * HALF_HEIGHT * 2, 0);
     slices.setMatrixAt(i, matrix);
   }
-  geometry.setAttribute('aIndex', new THREE.InstancedBufferAttribute(indices, 1));
+  geometry.setAttribute('aIndex', new InstancedBufferAttribute(indices, 1));
   slices.instanceMatrix.needsUpdate = true;
   slices.frustumCulled = false;
   group.add(slices);
 
-  const scanMaterial = new THREE.ShaderMaterial({
+  const scanMaterial = new ShaderMaterial({
     vertexShader: scanVertex,
     fragmentShader: scanFragment,
     uniforms: {
-      uRed: { value: new THREE.Color('#d4633f') },
-      uBone: { value: new THREE.Color('#ede4d3') },
+      uRed: { value: new Color('#d4633f') },
+      uBone: { value: new Color('#ede4d3') },
       uOpacity: { value: 0 },
     },
     transparent: true,
     depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    side: THREE.DoubleSide,
+    blending: AdditiveBlending,
+    side: DoubleSide,
   });
-  const scanMesh = new THREE.Mesh(geometry.clone(), scanMaterial);
+  const scanMesh = new Mesh(geometry.clone(), scanMaterial);
   scanMesh.geometry.deleteAttribute('aIndex');
   group.add(scanMesh);
 
   // 体积外框：极淡的墨线，让「一块体积」的轮廓可读
-  const frame = new THREE.LineSegments(
-    new THREE.EdgesGeometry(new THREE.BoxGeometry(2.24, HALF_HEIGHT * 2 + 0.06, 2.24)),
-    new THREE.LineBasicMaterial({ color: '#ede4d3', transparent: true, opacity: 0.16 })
+  const frame = new LineSegments(
+    new EdgesGeometry(new BoxGeometry(2.24, HALF_HEIGHT * 2 + 0.06, 2.24)),
+    new LineBasicMaterial({ color: '#ede4d3', transparent: true, opacity: 0.16 })
   );
   group.add(frame);
 
-  // 真实切片图集（强度 JPEG + 标签 PNG）：两张都就绪才切到 uHasData 分支
-  let intensityTexture: THREE.Texture | null = null;
-  let labelTexture: THREE.Texture | null = null;
+  // 真实切片图集（强度 WebP + 标签 PNG）：两张都就绪才切到 uHasData 分支
+  let intensityTexture: Texture | null = null;
+  let labelTexture: Texture | null = null;
   let disposed = false;
-  let pending = 0;
-  const maybeReady = () => {
-    pending -= 1;
-    if (pending > 0) return;
+  let atlasLoading = false;
+  let atlasSettled = 0;
+  let atlasFailed = false;
+  const configure = (texture: Texture, nearest: boolean) => {
+    texture.flipY = false; // 第 0 层在图片左上角，与实例 0（最下层）对齐
+    texture.minFilter = nearest ? NearestFilter : LinearFilter;
+    texture.magFilter = nearest ? NearestFilter : LinearFilter;
+    texture.generateMipmaps = false;
+    texture.wrapS = ClampToEdgeWrapping;
+    texture.wrapT = ClampToEdgeWrapping;
+  };
+  const settle = (failed: boolean) => {
+    atlasSettled += 1;
+    if (failed) atlasFailed = true;
+    if (atlasSettled < 2 || atlasFailed) return;
     material.uniforms.uHasData.value = 1;
     options.onDataReady?.();
   };
-  const configure = (texture: THREE.Texture, nearest: boolean) => {
-    texture.flipY = false; // 第 0 层在图片左上角，与实例 0（最下层）对齐
-    texture.minFilter = nearest ? THREE.NearestFilter : THREE.LinearFilter;
-    texture.magFilter = nearest ? THREE.NearestFilter : THREE.LinearFilter;
-    texture.generateMipmaps = false;
-    texture.wrapS = THREE.ClampToEdgeWrapping;
-    texture.wrapT = THREE.ClampToEdgeWrapping;
+  const loadAtlas = (atlas: VolumeAtlas) => {
+    if (disposed || atlasLoading) return;
+    atlasLoading = true;
+    material.uniforms.uGrid.value = atlas.grid;
+    const loader = new TextureLoader();
+
+    const attach = (
+      image: HTMLImageElement | undefined,
+      url: string,
+      nearest: boolean,
+      label: string,
+      assign: (texture: Texture) => void
+    ) => {
+      const accept = (texture: Texture) => {
+        configure(texture, nearest);
+        texture.needsUpdate = true;
+        assign(texture);
+        settle(false);
+      };
+      if (image && image.complete && image.naturalWidth > 0) {
+        accept(new Texture(image));
+        return;
+      }
+      loader.load(
+        url,
+        texture => {
+          if (disposed) {
+            texture.dispose();
+            return;
+          }
+          accept(texture);
+        },
+        undefined,
+        () => {
+          console.warn(`[volume] ${label}图集加载失败，回退程序化体数据`);
+          settle(true);
+        }
+      );
+    };
+
+    attach(atlas.intensityImage, atlas.intensityUrl, false, '强度', texture => {
+      material.uniforms.uAtlas.value = texture;
+      intensityTexture = texture;
+      placeholder.dispose();
+    });
+    attach(atlas.labelsImage, atlas.labelsUrl, true, '标签', texture => {
+      material.uniforms.uLabels.value = texture;
+      labelTexture = texture;
+      labelPlaceholder.dispose();
+    });
   };
-  if (options.atlas) {
-    pending = 2;
-    const loader = new THREE.TextureLoader();
-    loader.load(
-      options.atlas.intensityUrl,
-      texture => {
-        if (disposed) {
-          texture.dispose();
-          return;
-        }
-        configure(texture, false);
-        material.uniforms.uAtlas.value = texture;
-        intensityTexture = texture;
-        placeholder.dispose();
-        maybeReady();
-      },
-      undefined,
-      () => console.warn('[volume] 强度图集加载失败，回退程序化体数据')
-    );
-    loader.load(
-      options.atlas.labelsUrl,
-      texture => {
-        if (disposed) {
-          texture.dispose();
-          return;
-        }
-        configure(texture, true);
-        material.uniforms.uLabels.value = texture;
-        labelTexture = texture;
-        labelPlaceholder.dispose();
-        maybeReady();
-      },
-      undefined,
-      () => console.warn('[volume] 标签图集加载失败，回退程序化体数据')
-    );
-  }
 
   let manualScan: number | null = null;
   let scan = 0.5;
@@ -198,15 +251,17 @@ export function createVolumeScene(
   let pitch = 0;
 
   return {
+    loadAtlas,
+
     setTheme(theme) {
-      scene.background = new THREE.Color(theme.graphite);
-      material.uniforms.uBase.value = new THREE.Color(theme.graphite);
-      material.uniforms.uBone.value = new THREE.Color(theme.bone);
-      material.uniforms.uRed.value = new THREE.Color(theme.red);
-      material.uniforms.uJade.value = new THREE.Color(theme.jade);
-      material.uniforms.uAmber.value = new THREE.Color(theme.amber);
-      scanMaterial.uniforms.uRed.value = new THREE.Color(theme.red);
-      scanMaterial.uniforms.uBone.value = new THREE.Color(theme.bone);
+      scene.background = new Color(theme.graphite);
+      material.uniforms.uBase.value = new Color(theme.graphite);
+      material.uniforms.uBone.value = new Color(theme.bone);
+      material.uniforms.uRed.value = new Color(theme.red);
+      material.uniforms.uJade.value = new Color(theme.jade);
+      material.uniforms.uAmber.value = new Color(theme.amber);
+      scanMaterial.uniforms.uRed.value = new Color(theme.red);
+      scanMaterial.uniforms.uBone.value = new Color(theme.bone);
     },
 
     setScan(value) {
@@ -252,7 +307,7 @@ export function createVolumeScene(
       material.dispose();
       scanMaterial.dispose();
       frame.geometry.dispose();
-      (frame.material as THREE.Material).dispose();
+      (frame.material as Material).dispose();
       placeholder.dispose();
       labelPlaceholder.dispose();
       intensityTexture?.dispose();

@@ -5,7 +5,7 @@ import { projectWorks, type Work } from '../data/works';
 import { playScanTone } from '../utils/sound';
 import { asset } from '../utils/asset';
 import Icon from '../components/Icon';
-import { StatusStamp, Tag } from '../components/report/primitives';
+import { Tag } from '../components/report/primitives';
 
 // three 只在本组件首次挂载时经独立 chunk 下载，首屏零 WebGL 成本
 const VolumeSlicer = lazy(() => import('./VolumeSlicer'));
@@ -80,7 +80,14 @@ export function FilmPlayer({ meta = film }: { meta?: FilmMeta }) {
       onPointerLeave={cursor.onPointerLeave}
     >
       {!playing || failed ? (
-        <img className="lightbox__poster" src={asset(meta.poster)} alt={`${meta.title} · 影片海报`} width={1600} height={900} />
+        <img
+          className="lightbox__poster"
+          src={asset(meta.poster)}
+          alt={`${meta.title} · 影片海报`}
+          width={1600}
+          height={900}
+          decoding="async"
+        />
       ) : (
         <video
           ref={videoRef}
@@ -140,95 +147,66 @@ export function FilmPlayer({ meta = film }: { meta?: FilmMeta }) {
   );
 }
 
-export function StudyPlate({ work }: { work: Work }) {
-  const image = work.evidence.find(
-    item => (item.kind === 'image' || item.kind === 'diagram') && item.src && !item.src.endsWith('.svg')
-  );
-  const firstMetric = work.metrics[0];
-  const secondMetric = work.metrics[1];
-  const cursor = useCursor();
-
-  if (image?.src) {
-    return (
-      <div
-        className="plate plate--paper"
-        style={{ aspectRatio: '16 / 9' }}
-        onPointerMove={cursor.onPointerMove}
-        onPointerLeave={cursor.onPointerLeave}
-      >
-        <Crosshair pos={cursor.pos} />
-        <img
-          src={asset(image.src)}
-          alt={image.caption ?? `${work.title} 证据图`}
-          loading="eager"
-          decoding="async"
-          width={1600}
-          height={900}
-        />
-        <span className="plate__corner plate__corner--tl" aria-hidden="true" />
-        <span className="plate__corner plate__corner--tr" aria-hidden="true" />
-        <span className="plate__corner plate__corner--bl" aria-hidden="true" />
-        <span className="plate__corner plate__corner--br" aria-hidden="true" />
-        <span className="plate__badge">{image.redacted ? '示意 / REDACTED' : '证据 / EVIDENCE'}</span>
-      </div>
-    );
-  }
-
+/** 体切片挂载前的轻量骨架：与真实灯箱同尺寸，首屏先出一块可读的「体积」 */
+function VolumeSkeleton() {
   return (
-    <div
-      className="study-plate"
-      style={{ aspectRatio: '16 / 9' }}
-      onPointerMove={cursor.onPointerMove}
-      onPointerLeave={cursor.onPointerLeave}
-    >
-      <Crosshair pos={cursor.pos} />
-      <div className="study-plate__grid" aria-hidden="true" />
-      <div className="study-plate__top">
-        <span>{work.no} · {work.layer.toUpperCase()}</span>
-        <span>{work.period}</span>
+    <div className="volume volume--loading" role="status" aria-live="polite" aria-label="体切片扫描器加载中">
+      <div className="volume__fallback" aria-hidden="true">
+        {Array.from({ length: 7 }, (_, index) => (
+          <span key={index} style={{ transform: `translateY(${(index - 3) * 14}px)` }} />
+        ))}
+        <i />
       </div>
-      <div className="study-plate__body">
-        <span className="study-plate__no">{work.no}</span>
-        <h3>{work.shortTitle ?? work.title}</h3>
-        <p>{work.role}</p>
-        <div className="study-plate__metrics">
-          {firstMetric && (
-            <span>
-              <b>{firstMetric.value}</b>
-              <small>{firstMetric.label}</small>
-            </span>
-          )}
-          {secondMetric && (
-            <span>
-              <b>{secondMetric.value}</b>
-              <small>{secondMetric.label}</small>
-            </span>
-          )}
-        </div>
+      <span className="lightbox__corner lightbox__corner--tl" aria-hidden="true" />
+      <span className="lightbox__corner lightbox__corner--tr" aria-hidden="true" />
+      <span className="lightbox__corner lightbox__corner--bl" aria-hidden="true" />
+      <span className="lightbox__corner lightbox__corner--br" aria-hidden="true" />
+      <div className="lightbox__top">
+        <span>W-00 · VOLUME STUDY</span>
+        <span>LOADING / WEBGL</span>
       </div>
-      <span className="study-plate__seal">证据<br />待展开</span>
+      <div className="volume__hud">
+        <span className="mono-label">LOADING / 正在装载体数据</span>
+      </div>
     </div>
   );
 }
 
-type ActiveStudy = 'film' | string;
+type ActiveStudy = 'film' | 'volume';
 
 export function HeroViewer({
   active,
   onChange,
 }: {
-  active: ActiveStudy;
+  active: string;
   onChange: (next: ActiveStudy) => void;
 }) {
   const baseId = useId();
-  const tabs = [
-    { id: 'volume', no: 'W', label: '体切片 / WEBGL' },
-    { id: 'film', no: '00', label: 'P-00 介绍片' },
-    ...projectWorks.map(work => ({ id: work.slug, no: work.no, label: `${work.no} ${work.shortTitle ?? work.title}` })),
+  const [volumeReady, setVolumeReady] = useState(false);
+  const current: ActiveStudy = active === 'volume' ? 'volume' : 'film';
+  // three 分包在首帧绘制之后再加载：首屏文字不被 500KB 的 WebGL 运行时挡住
+  useEffect(() => {
+    if (current !== 'volume' || volumeReady) return;
+    let cancelled = false;
+    let raf2 = 0;
+    const raf1 = window.requestAnimationFrame(() => {
+      raf2 = window.requestAnimationFrame(() => {
+        if (!cancelled) setVolumeReady(true);
+      });
+    });
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(raf1);
+      window.cancelAnimationFrame(raf2);
+    };
+  }, [current, volumeReady]);
+
+  const tabs: Array<{ id: ActiveStudy; no: string; label: string }> = [
+    { id: 'volume', no: 'W-00', label: '体切片 / WEBGL' },
+    { id: 'film', no: 'P-00', label: '介绍片' },
   ];
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
-  const activeIndex = Math.max(0, tabs.findIndex(tab => tab.id === active));
-  const work = projectWorks.find(item => item.slug === active);
+  const activeIndex = Math.max(0, tabs.findIndex(tab => tab.id === current));
 
   const select = (index: number) => {
     const next = tabs[index];
@@ -243,7 +221,7 @@ export function HeroViewer({
       <div
         className="study-tabs"
         role="tablist"
-        aria-label="检查列表：个人介绍片与 7 个项目"
+        aria-label="签名主视觉：体切片与个人介绍片"
         onKeyDown={event => {
           if (event.key === 'ArrowRight') {
             event.preventDefault();
@@ -267,9 +245,9 @@ export function HeroViewer({
             type="button"
             role="tab"
             id={`${baseId}-tab-${index}`}
-            aria-selected={tab.id === active}
+            aria-selected={tab.id === current}
             aria-controls={`${baseId}-panel`}
-            tabIndex={tab.id === active ? 0 : -1}
+            tabIndex={tab.id === current ? 0 : -1}
             className="study-tab"
             onClick={() => select(index)}
           >
@@ -277,6 +255,7 @@ export function HeroViewer({
             {tab.label}
           </button>
         ))}
+        <span className="study-tabs__note" aria-hidden="true">SIGNATURE / 读片台 · W-00 + P-00</span>
       </div>
 
       <div
@@ -285,26 +264,20 @@ export function HeroViewer({
         aria-labelledby={`${baseId}-tab-${activeIndex}`}
         className="hero__panel"
       >
-        {active === 'volume' ? (
-          <Suspense
-            fallback={
-              <div className="volume volume--loading" role="status">
-                <span className="mono-label">LOADING / 正在装载体数据</span>
-              </div>
-            }
-          >
-            <VolumeSlicer />
-          </Suspense>
-        ) : active === 'film' ? (
-          <FilmPlayer />
-        ) : work ? (
-          <StudyPlate work={work} />
+        {current === 'volume' ? (
+          volumeReady ? (
+            <Suspense fallback={<VolumeSkeleton />}>
+              <VolumeSlicer />
+            </Suspense>
+          ) : (
+            <VolumeSkeleton />
+          )
         ) : (
           <FilmPlayer />
         )}
       </div>
 
-      {active === 'film' ? (
+      {current === 'film' ? (
         <div className="hero-findings">
           <div className="hero-findings__top">
             <h3 className="hero-findings__title">{film.title}</h3>
@@ -346,7 +319,7 @@ export function HeroViewer({
             )}
           </div>
         </div>
-      ) : active === 'volume' ? (
+      ) : (
         <div className="hero-findings">
           <div className="hero-findings__top">
             <h3 className="hero-findings__title">体切片扫描器</h3>
@@ -368,29 +341,7 @@ export function HeroViewer({
             </Link>
           </div>
         </div>
-      ) : work ? (
-        <div className="hero-findings">
-          <div className="hero-findings__top">
-            <h3 className="hero-findings__title">{work.title}</h3>
-            <StatusStamp status={work.status} />
-          </div>
-          <p className="hero-findings__text">{work.tagline}</p>
-          <div className="hero-findings__metrics">
-            {work.metrics.slice(0, 3).map(metric => (
-              <span key={metric.label} className="metric">
-                <span className="metric__value metric__value--sm">{metric.value}</span>
-                <span className="metric__label">{metric.label}</span>
-              </span>
-            ))}
-          </div>
-          <div className="hero-findings__foot">
-            <span className="mono-label">{work.role}</span>
-            <Link to={`/work/${work.slug}`} className="btn btn--sm">
-              调阅卷宗 <span className="btn__arrow">→</span>
-            </Link>
-          </div>
-        </div>
-      ) : null}
+      )}
     </div>
   );
 }

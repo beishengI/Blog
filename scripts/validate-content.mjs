@@ -23,7 +23,10 @@ async function loadTs(entry) {
 }
 
 const { works } = await loadTs('src/data/works.ts');
-const { resumeProjects } = await loadTs('src/data/resume.ts');
+const { workDetails } = await loadTs('src/data/work-details.ts');
+const { resumeProjects, resumeFacts } = await loadTs('src/data/resume.ts');
+/* 详情重文本已拆到 work-details.ts（只在 /work/:slug 加载）；校验时按 slug 合并回完整对象。 */
+const fullWorks = works.map(work => ({ ...work, ...(workDetails[work.slug] || {}) }));
 const wikiSource = readFileSync(join(ROOT, 'src/content/wiki/index.ts'), 'utf8');
 const postsSource = readFileSync(join(ROOT, 'src/data/posts.ts'), 'utf8');
 const wikiSlugs = new Set([...wikiSource.matchAll(/slug:\s*'([^']+)'/g)].map(match => match[1]));
@@ -32,9 +35,13 @@ const postIds = new Set([...postsSource.matchAll(/id:\s*'([^']+)'/g)].map(match 
 const slugs = new Set();
 const projects = works.filter(work => work.kind === 'project');
 
-if (projects.length !== 7) failures.push(`expected 7 project works, got ${projects.length}`);
+/* 工程作品数量不再写死：以 resume.ts 的「项工程作品」口径为准，两处不一致就报错 */
+const claimedWorks = (resumeFacts.find(fact => fact.label.indexOf('工程作品') >= 0) || {}).value;
+if (claimedWorks !== undefined && String(projects.length) !== String(claimedWorks)) {
+  failures.push(`resume 口径 ${claimedWorks} 项工程作品，works.ts 实际 ${projects.length} 项 project`);
+}
 
-for (const work of works) {
+for (const work of fullWorks) {
   const prefix = `work ${work.slug || '(no slug)'}`;
   if (!work.slug || !work.title || !work.role || !work.tagline) failures.push(`${prefix}: missing slug/title/role/tagline`);
   if (slugs.has(work.slug)) failures.push(`${prefix}: duplicate slug`);
@@ -62,7 +69,7 @@ for (const project of resumeProjects) {
   if (project.slug && !slugs.has(project.slug)) failures.push(`resume project "${project.name}" references missing work ${project.slug}`);
 }
 
-const allText = JSON.stringify(works) + JSON.stringify(resumeProjects);
+const allText = JSON.stringify(fullWorks) + JSON.stringify(resumeProjects);
 for (const forbidden of ['GPA', '3.77', '专业第', '89.75']) {
   if (allText.includes(forbidden)) failures.push(`content still contains forbidden academic field: ${forbidden}`);
 }

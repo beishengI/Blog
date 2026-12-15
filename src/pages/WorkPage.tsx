@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
-import { PageHead, Seal, StatusStamp, TagRow, SliceMark } from '../components/report/primitives';
+import { AuthorNote, PageHead, Seal, StatusStamp, TagRow, SliceMark } from '../components/report/primitives';
 import { asset } from '../showcase/parts';
+import DataPlate from '../components/report/DataPlate';
 import { works, workLayerLabels, type Work, type WorkLayer } from '../data/works';
 import { useSEO } from '../hooks/useSEO';
 
@@ -52,10 +53,8 @@ function WorkRow({ work }: { work: Work }) {
           <img src={asset(image.src)} alt={image.caption ?? `${work.title} 证据图`} loading="lazy" decoding="async" />
         </Link>
       ) : (
-        <div className="work-row__thumb work-row__thumb--empty" aria-hidden="true">
-          <span>{work.no}</span>
-          <b>{work.shortTitle ?? work.title}</b>
-          <small>{workLayerLabels[work.layer]}</small>
+        <div className="work-row__thumb work-row__thumb--data">
+          <DataPlate work={work} variant="compact" />
         </div>
       )}
     </article>
@@ -82,6 +81,8 @@ export default function WorkPage() {
           </div>
         }
       />
+
+      <AuthorNote>每个数字都有出处；每个取舍，都写着没做的那一行。</AuthorNote>
 
       <div className="page-body">
         <div className="chain-strip" aria-label="能力链路">

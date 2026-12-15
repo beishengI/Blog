@@ -22,6 +22,7 @@ export default function Header() {
   const menuRef = useRef<HTMLDivElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const searchButtonRef = useRef<HTMLButtonElement>(null);
 
   const now = useMemo(() => {
     const d = new Date();
@@ -54,8 +55,31 @@ export default function Header() {
     if (!searchOpen) return;
     const input = searchInputRef.current;
     input?.focus();
+    const drawer = document.getElementById('ed-search');
+    const closeSearch = () => {
+      setSearchOpen(false);
+      searchButtonRef.current?.focus();
+    };
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setSearchOpen(false);
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeSearch();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const focusables = Array.from(
+        drawer?.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled])') ?? []
+      ).filter(element => element.tabIndex >= 0);
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
@@ -163,6 +187,7 @@ export default function Header() {
             </button>
             {features.search && (
               <button
+                ref={searchButtonRef}
                 type="button"
                 className="ed-band__util"
                 onClick={() => setSearchOpen(true)}
@@ -206,7 +231,7 @@ export default function Header() {
       </header>
 
       {searchOpen && (
-        <div className="ed-search" id="ed-search" role="dialog" aria-modal="false" aria-label="检索本站">
+        <div className="ed-search" id="ed-search" role="dialog" aria-modal="true" aria-label="检索本站">
           <div className="ed-search__inner">
             <form className="ed-search__field" onSubmit={submitSearch} role="search">
               <label htmlFor="ed-search-input">检索 / INDEX SEARCH — 标题、摘要、正文、标签</label>
@@ -221,14 +246,18 @@ export default function Header() {
             </form>
             <div className="ed-search__actions">
               <span className="ed-search__hint">ENTER 检索 / ESC 收回</span>
-              <button type="button" className="ed-search__close" onClick={() => setSearchOpen(false)}>
+              <button
+                type="button"
+                className="ed-search__close"
+                onClick={() => { setSearchOpen(false); searchButtonRef.current?.focus(); }}
+              >
                 收回 ×
               </button>
             </div>
           </div>
           <div className="ed-search__quick">
             <span>另见 /</span>
-            <Link to="/wiki" onClick={() => setSearchOpen(false)}>知识库 30 篇</Link>
+            <Link to="/wiki" onClick={() => setSearchOpen(false)}>知识库 40 篇</Link>
             <Link to="/work" onClick={() => setSearchOpen(false)}>项目 7 项</Link>
             <Link to="/archive" onClick={() => setSearchOpen(false)}>归档</Link>
             <Link to="/tags" onClick={() => setSearchOpen(false)}>标签</Link>
@@ -237,7 +266,7 @@ export default function Header() {
       )}
 
       {menu && (
-        <div className="ed-menu" id="ed-menu" ref={menuRef}>
+        <div className="ed-menu" id="ed-menu" ref={menuRef} role="dialog" aria-modal="true" aria-label="站内目录">
           <div className="ed-menu__head">
             <span className="ed-label">CONTENTS / 目录</span>
             <span className="ed-label">NO.07 — 2026 秋</span>
@@ -277,7 +306,8 @@ export default function Header() {
               className="ed-menu__util"
               onClick={() => {
                 setMenu(false);
-                window.dispatchEvent(new Event('bs-open-palette'));
+                menuButtonRef.current?.focus();
+                window.requestAnimationFrame(() => window.dispatchEvent(new Event('bs-open-palette')));
               }}
             >
               调阅面板 ⌘K

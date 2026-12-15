@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="cover-base.css" />
+<style>
+.qwen { background: radial-gradient(82% 90% at 96% -4%, rgba(224,112,75,.2), transparent 58%), linear-gradient(124deg, #15120e 0%, #0f0d0a 100%); }
+.qwen .rule-top { background: rgba(237,228,211,.32); }
+.qwen .q-eyebrow { position: absolute; left: 78px; top: 136px; }
+.qwen .q-mark { position: absolute; left: 68px; top: 164px; display: flex; align-items: flex-start; gap: 8px; }
+.qwen .q-value { font-family: var(--serif); font-size: 236px; font-weight: 800; line-height: .9; letter-spacing: -.07em; color: var(--bone); font-variant-numeric: tabular-nums; }
+.qwen .q-unit { margin-top: 68px; font-family: var(--serif); font-size: 76px; font-weight: 700; line-height: 1; letter-spacing: -.03em; color: var(--amber); }
+.qwen .q-label { position: absolute; left: 82px; top: 398px; display: flex; align-items: baseline; gap: 20px; }
+.qwen .q-label b { font-family: var(--serif); font-size: 38px; font-weight: 700; line-height: 1; letter-spacing: -.01em; color: var(--bone); }
+.qwen .q-label span { font-family: var(--mono); font-size: 14px; letter-spacing: .17em; color: var(--bone-dim); }
+.qwen .q-desc { position: absolute; left: 82px; top: 458px; width: 665px; font-size: 22px; line-height: 1.7; color: rgba(237,228,211,.72); }
+.qwen .q-stats { position: absolute; left: 82px; top: 572px; display: flex; gap: 48px; }
+.qwen .q-stat { display: flex; flex-direction: column; gap: 7px; padding-left: 13px; border-left: 1px solid rgba(237,228,211,.24); }
+.qwen .q-stat b { font-family: var(--serif); font-size: 46px; font-weight: 700; line-height: .9; letter-spacing: -.03em; color: var(--bone); }
+.qwen .q-stat span { font-family: var(--mono); font-size: 12px; line-height: 1.5; letter-spacing: .04em; color: var(--bone-dim); }
+.qwen .q-quote { position: absolute; left: 82px; top: 726px; display: flex; align-items: baseline; gap: 16px; }
+.qwen .q-quote i { font-style: normal; font-family: var(--hand); font-size: 33px; color: var(--amber); }
+.qwen .q-quote span { font-family: var(--mono); font-size: 10px; letter-spacing: .1em; color: rgba(237,228,211,.42); }
+.qwen .q-trace { position: absolute; left: 890px; top: 132px; width: 644px; }
+.qwen .q-trace-head { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 13px; border-bottom: 1px solid rgba(237,228,211,.22); }
+.qwen .q-trace-head b { font-family: var(--mono); font-size: 14px; font-weight: 500; letter-spacing: .17em; color: var(--bone); }
+.qwen .q-trace-head span { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; color: var(--bone-dim); }
+.qwen .q-steps { position: relative; display: flex; flex-direction: column; gap: 19px; margin-top: 19px; padding-left: 14px; }
+.qwen .q-steps::before { content: ""; position: absolute; left: 22px; top: 22px; bottom: 22px; width: 1px; background: linear-gradient(to bottom, var(--amber), rgba(223,165,94,.16)); }
+.qwen .q-step { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 18px; align-items: start; padding: 14px 16px 14px 0; }
+.qwen .q-step + .q-step { border-top: 1px solid rgba(237,228,211,.08); }
+.qwen .q-dot { position: relative; z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid rgba(223,165,94,.6); background: var(--graphite); color: var(--amber); font-family: var(--mono); font-size: 12px; letter-spacing: .04em; }
+.qwen .q-step:last-child .q-dot { border-color: var(--red2); color: var(--red2); }
+.qwen .q-step b { display: block; font-family: var(--mono); font-size: 19px; font-weight: 500; line-height: 1.45; letter-spacing: -.01em; color: var(--bone); }
+.qwen .q-step p { margin-top: 4px; font-size: 15px; line-height: 1.55; color: rgba(237,228,211,.57); }
+.qwen .q-step em { font-style: normal; color: var(--amber); }
+.qwen .q-status { position: absolute; right: 0; top: 132px; transform: translate(0, -48px); font-family: var(--mono); font-size: 11px; letter-spacing: .12em; color: var(--jade); }
+.qwen .q-status::before { content: "●"; margin-right: 7px; font-size: 8px; vertical-align: 2px; }
+.qwen .watermark { right: -8px; top: 612px; font-size: 254px; }
+.qwen .footbar { bottom: 30px; }
+</style>
+</head>
+<body>
+<div class="cover qwen">
+  <div class="grid"></div><div class="grain"></div>
+  <div class="rule-top"></div>
+  <div class="topbar">
+    <span><b>P-03</b> / 检查所见 · STUDY REPORT</span>
+    <span>QWEN3-VL-32B <b class="red">/</b> 在线推理服务 <b>/</b> BS-2026-12</span>
+  </div>
+  <div class="q-status">STREAMING · 412ms</div>
+  <div class="q-eyebrow eyebrow">ONLINE INFERENCE / 在线推理服务</div>
+  <div class="q-mark"><span class="q-value">412</span><span class="q-unit">ms</span></div>
+  <div class="q-label"><b>TTFT · 首字时延</b><span>TIME TO FIRST TOKEN</span></div>
+  <p class="q-desc">不是“模型能跑”，是“服务在跑”。<br />单卡 A800 80GB · bfloat16 · FastAPI 封装 <span class="nowrap">OpenAI 兼容 API</span>。</p>
+  <div class="q-stats">
+    <div class="q-stat"><b>32B</b><span>Qwen3-VL-32B</span></div>
+    <div class="q-stat"><b>~70GB</b><span>bfloat16 双服务显存</span></div>
+    <div class="q-stat"><b>171</b><span>条逐请求遥测</span></div>
+    <div class="q-stat"><b>2</b><span>服务 · LLM + Embedding</span></div>
+  </div>
+  <div class="q-quote"><i>“先有账本，再谈优化。”</i><span>— 决策 01 / 遥测先行</span></div>
+  <div class="q-trace">
+    <div class="q-trace-head"><b>TRACE / 从请求到账本</b><span>SCHEMATIC · 示意</span></div>
+    <div class="q-steps">
+      <div class="q-step"><span class="q-dot">01</span><div><b>POST /v1/chat/completions</b><p>OpenAI 兼容入口 → 路由到 32B 单卡实例（队列深度 0）</p></div></div>
+      <div class="q-step"><span class="q-dot">02</span><div><b>TextIteratorStreamer</b><p>FastAPI + SSE 逐 token 推送；首个 token 在 <em>0.4s</em> 内到达</p></div></div>
+      <div class="q-step"><span class="q-dot">03</span><div><b>PerformanceMonitor</b><p>逐请求记录时延 / token / GPU 利用率 / 显存 → JSONL</p></div></div>
+      <div class="q-step"><span class="q-dot">04</span><div><b>watchdog · 自愈脚本</b><p>tmux 会话 + SSH 反向隧道：进程死了自动拉起，隧道断了自动重连</p></div></div>
+    </div>
+  </div>
+  <div class="watermark">P-03</div>
+  <div class="footbar"><span>示意图 / EVIDENCE MAP · 数据来源：简历 PDF / 项目记录 / qwen3-VL-32B.txt · 公开脱敏</span><span>PLATE 03 / 07 · 读片报告</span></div>
+</div>
+</body>
+</html>

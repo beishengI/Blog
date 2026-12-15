@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="cover-base.css" />
+<style>
+.union { background: radial-gradient(72% 85% at 0% 10%, #fbf8ee 0%, rgba(251,248,238,0) 55%), linear-gradient(118deg, #f2ecdf, #ece4d3 64%, #e3dbc8); color: var(--ink); }
+.union .grid { background-image: linear-gradient(rgba(71,104,87,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(71,104,87,.08) 1px, transparent 1px); background-size: 38px 38px; mask-image: linear-gradient(90deg, #000, transparent 72%); }
+.union .u-eyebrow { position: absolute; left: 78px; top: 120px; color: var(--jade-deep) !important; }
+.union .u-name { position: absolute; left: 68px; top: 150px; font-family: var(--serif); font-size: 134px; font-weight: 800; line-height: .92; letter-spacing: -.055em; color: var(--ink); }
+.union .u-name em { font-style: normal; color: var(--jade-deep); }
+.union .u-cn { position: absolute; left: 78px; top: 298px; font-family: var(--serif); font-size: 43px; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; }
+.union .u-meta { position: absolute; left: 80px; top: 420px; display: flex; flex-wrap: wrap; gap: 8px 14px; font-family: var(--mono); font-size: 12px; letter-spacing: .05em; color: var(--muted); }
+.union .u-meta span { border: 1px solid rgba(27,24,19,.26); padding: 4px 8px; }
+.union .u-award { position: absolute; left: 78px; top: 464px; display: flex; align-items: center; gap: 20px; }
+.union .u-seal { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 178px; height: 112px; border: 2px solid var(--red); color: var(--red); transform: rotate(-5deg); font-family: var(--serif); font-weight: 800; line-height: 1.12; letter-spacing: .08em; box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 4px var(--red); background: color-mix(in srgb, var(--red) 4%, transparent); }
+.union .u-seal b { font-size: 25px; white-space: nowrap; }
+.union .u-seal small { margin-top: 3px; font-family: var(--mono); font-size: 8px; font-weight: 400; letter-spacing: .16em; }
+.union .u-award-copy { display: flex; flex-direction: column; gap: 5px; }
+.union .u-award-copy b { font-family: var(--serif); font-size: 30px; font-weight: 700; line-height: 1.25; }
+.union .u-award-copy span { font-family: var(--mono); font-size: 12px; line-height: 1.65; letter-spacing: .04em; color: var(--muted); }
+.union .u-stats { position: absolute; left: 78px; top: 632px; display: flex; gap: 46px; }
+.union .u-stat { display: flex; flex-direction: column; gap: 4px; padding-left: 12px; border-left: 2px solid var(--jade-deep); }
+.union .u-stat b { font-family: var(--serif); font-size: 42px; font-weight: 800; line-height: .95; letter-spacing: -.03em; color: var(--ink); }
+.union .u-stat span { font-family: var(--mono); font-size: 11px; letter-spacing: .04em; color: var(--muted); }
+.union .u-quote { position: absolute; left: 80px; top: 754px; display: flex; align-items: baseline; gap: 14px; }
+.union .u-quote i { font-style: normal; font-family: var(--hand); font-size: 34px; color: var(--jade-deep); transform: rotate(-1deg); }
+.union .u-quote span { font-family: var(--mono); font-size: 10px; color: var(--muted); }
+.union .u-arch { position: absolute; right: 64px; top: 124px; width: 664px; }
+.union .u-arch-head { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 11px; border-bottom: 1px solid rgba(27,24,19,.38); font-family: var(--mono); font-size: 12px; letter-spacing: .15em; color: var(--muted); }
+.union .u-arch-head b { color: var(--ink); font-weight: 500; }
+.union .u-modules { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; margin-top: 16px; }
+.union .u-module { position: relative; min-height: 112px; padding: 14px 15px 12px; border: 1px solid rgba(71,104,87,.45); background: rgba(251,246,234,.66); }
+.union .u-module::before { content: ""; position: absolute; left: -1px; top: -1px; width: 24px; height: 24px; border-top: 3px solid var(--jade-deep); border-left: 3px solid var(--jade-deep); }
+.union .u-module > i { font-style: normal; font-family: var(--mono); font-size: 10px; letter-spacing: .14em; color: var(--jade-deep); }
+.union .u-module h3 { margin: 9px 0 0; font-family: var(--serif); font-size: 24px; font-weight: 700; line-height: 1.2; }
+.union .u-module p { margin: 5px 0 0; font-family: var(--mono); font-size: 11px; line-height: 1.55; letter-spacing: .01em; color: var(--muted); }
+.union .u-bus { position: relative; margin-top: 18px; padding: 12px 18px 11px; background: var(--jade-deep); color: var(--paper2); display: flex; align-items: baseline; justify-content: space-between; gap: 14px; }
+.union .u-bus::before { content: ""; position: absolute; left: 50%; top: -19px; width: 1px; height: 18px; background: rgba(71,104,87,.55); }
+.union .u-bus b { font-family: var(--serif); font-size: 21px; font-weight: 700; white-space: nowrap; }
+.union .u-bus span { font-family: var(--mono); font-size: 9.5px; letter-spacing: .03em; color: rgba(251,246,234,.72); white-space: nowrap; }
+.union .u-flow { display: flex; align-items: center; gap: 8px; margin-top: 15px; font-family: var(--mono); font-size: 11px; letter-spacing: .04em; color: var(--ink2); flex-wrap: wrap; }
+.union .u-flow span { padding: 3px 7px; border: 1px solid rgba(27,24,19,.24); }
+.union .u-flow i { font-style: normal; color: var(--red); }
+.union .u-role-note { position: absolute; right: 64px; top: 716px; display: flex; align-items: baseline; gap: 10px; font-family: var(--mono); font-size: 10px; letter-spacing: .06em; color: var(--muted); }
+.union .u-role-note b { color: var(--red); font-weight: 500; }
+.union .watermark { right: -20px; top: 666px; font-size: 246px; }
+.union .footbar { bottom: 28px; }
+</style>
+</head>
+<body>
+<div class="cover cover--paper union">
+  <div class="grid"></div><div class="grain"></div>
+  <div class="rule-top"></div>
+  <div class="topbar"><span><b>P-06</b> / 检查所见 · STUDY REPORT</span><span>UnionPlore 在线教育平台 <b class="red">/</b> 业务系统 <b>/</b> BS-2026-12</span></div>
+  <div class="u-eyebrow eyebrow">PLATFORM BLUEPRINT / 在线教育平台</div>
+  <h2 class="u-name">Union<em>Plore</em></h2>
+  <div class="u-cn">把课堂、弹幕与代码仓库，<br />接进同一套身份里。</div>
+  <div class="u-meta"><span>若依 3.9.0 深度二开</span><span>Spring Boot 3.5 + Vue 3.5</span><span>Netty WebSocket</span><span>Gitea API</span></div>
+  <div class="u-award">
+    <div class="u-seal"><b>国家三等奖</b><small>2026 全国 4C Web 开发挑战赛</small></div>
+    <div class="u-award-copy"><b>4C Web 开发挑战赛</b><span>国家三等奖 · 2026<br />参赛作品 · 团队分工待确认</span></div>
+  </div>
+  <div class="u-stats">
+    <div class="u-stat"><b>8 篇</b><span>Code-Wiki 文档</span></div>
+    <div class="u-stat"><b>3.9.0</b><span>若依二开基线</span></div>
+    <div class="u-stat"><b>4</b><span>业务模块 · 课程 / 弹幕 / Gitea / 聚合</span></div>
+  </div>
+  <div class="u-quote"><i>“底座交给若依，差异自己做。”</i><span>— 决策 01</span></div>
+  <div class="u-arch">
+    <div class="u-arch-head"><b>MODULE MAP / 模块结构</b><span>SCHEMATIC · 示意</span></div>
+    <div class="u-modules">
+      <div class="u-module"><i>01 / COURSE</i><h3>课程树 · 课件预览</h3><p>课程 → 课件 → Markdown / 视频预览</p></div>
+      <div class="u-module"><i>02 / BARRAGE</i><h3>Netty 实时弹幕</h3><p>WebSocket :8088 广播 · HTTP 接口持久化</p></div>
+      <div class="u-module"><i>03 / GITEA</i><h3>组织 / 仓库 / 权限</h3><p>课程与代码仓库共用同一套身份</p></div>
+      <div class="u-module"><i>04 / AGGREGATE</i><h3>学生聚合视图</h3><p>跨表学生聚合 · 后台权限 / 菜单同步</p></div>
+    </div>
+    <div class="u-bus"><b>RuoYi-Vue 3.9.0 二开</b><span>Spring Boot 3.5 · MyBatis Plus · Redis · Quartz · Element Plus</span></div>
+    <div class="u-flow"><span>学生</span><i>→</i><span>课程 / 课件</span><i>→</i><span>Netty 弹幕</span><i>→</i><span>Gitea 身份</span><i>→</i><span>聚合视图</span></div>
+  </div>
+  <div class="u-role-note"><b>NOTE</b> 参赛作品 · 团队分工待确认</div>
+  <div class="watermark">P-06</div>
+  <div class="footbar"><span>示意图 / EVIDENCE MAP · 来源：4C/Code-Wiki、pom.xml、package.json · 参赛作品，团队分工待确认</span><span>PLATE 06 / 07 · 读片报告</span></div>
+</div>
+</body>
+</html>

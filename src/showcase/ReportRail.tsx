@@ -13,6 +13,41 @@ const SECTIONS = [
 /** Fixed report spine: section index + active state. Hidden below 1280px. */
 export default function ReportRail() {
   const [active, setActive] = useState('evidence');
+  /* 主视觉与影院是满幅暗场（有各自的 tab / 章节导航）；导轨在这些区域收起，
+     既不在灯箱影像上压字，也不和影院的大字抢读。 */
+  const [veiled, setVeiled] = useState(true);
+
+  useEffect(() => {
+    let frame = 0;
+    const sync = () => {
+      frame = 0;
+      const vh = window.innerHeight;
+      const hero = document.getElementById('hero-viewer-anchor');
+      const cinema = document.querySelector<HTMLElement>('.cinema');
+      const overlaps = [hero, cinema].some(element => {
+        if (!element) return false;
+        const rect = element.getBoundingClientRect();
+        return rect.top < vh * 0.92 && rect.bottom > vh * 0.08;
+      });
+      setVeiled(overlaps);
+    };
+    const requestSync = () => {
+      if (!frame) frame = window.requestAnimationFrame(sync);
+    };
+    requestSync();
+    window.addEventListener('scroll', requestSync, { passive: true });
+    window.addEventListener('resize', requestSync);
+    // 影院是 lazy 挂载的：它出现后才可测得位置；只监听节点出现，不做持续观察。
+    const root = document.getElementById('main') ?? document.body;
+    const observer = new MutationObserver(requestSync);
+    observer.observe(root, { childList: true, subtree: true });
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', requestSync);
+      window.removeEventListener('resize', requestSync);
+      observer.disconnect();
+    };
+  }, []);
 
   useEffect(() => {
     if (typeof IntersectionObserver === 'undefined') return;
@@ -43,7 +78,7 @@ export default function ReportRail() {
   };
 
   return (
-    <nav className="report-rail" aria-label="报告章节">
+    <nav className={`report-rail${veiled ? ' is-veiled' : ''}`} aria-label="报告章节" aria-hidden={veiled || undefined}>
       <span className="report-rail__line" aria-hidden="true" />
       {SECTIONS.map(section => (
         <button

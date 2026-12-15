@@ -1,0 +1,1158 @@
+<!doctype html>
+<html lang="zh-CN" data-mode="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>知识库 · 知识图谱设计稿（DESIGN DRAFT）</title>
+<style>
+/* ============================================================
+   设计稿 · 知识库「知识灯箱 / Knowledge Lightbox」
+   沿用站点现有令牌（tokens.css）与报告语义类，不新增色板。
+   ============================================================ */
+:root {
+  --paper: #f3ebdd; --paper-2: #fbf6ea; --paper-3: #eadfca;
+  --ink: #1b1813; --ink-2: #4a4238; --muted: #7b7060;
+  --line: #d8ccb6; --line-strong: #b7a78c;
+  --red: #b23a2a; --red-2: #d4633f; --jade: #4f6f5e; --amber: #b98431;
+  --graphite: #12100d; --graphite-2: #1b1712; --graphite-3: #272119; --bone: #ede4d3;
+  --font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", Georgia, serif;
+  --font-sans: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+  --shell: 1200px; --gutter: clamp(18px, 4vw, 48px); --header-h: 64px; --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  color-scheme: light;
+}
+[data-mode='dark'] {
+  --paper: #12100d; --paper-2: #1a1712; --paper-3: #241e16;
+  --ink: #ede4d3; --ink-2: #cfc3ae; --muted: #9c8f7a;
+  --line: #352d22; --line-strong: #5a4a36;
+  --red: #d4633f; --red-2: #e07a55; --jade: #7fa28d; --amber: #d1a052;
+  --graphite: #0b0907; --graphite-2: #14110d; --graphite-3: #211b13; --bone: #ede4d3;
+  color-scheme: dark;
+}
+/* 灯箱恒为暗底（与站点 .plate / .lightbox 一致），所以灯箱内取暗色档的信号色 */
+.kgraph { --p-red: #e07a55; --p-jade: #7fa28d; --p-amber: #d1a052; --p-bone: #ede4d3; --p-dim: rgba(237,228,211,.42); }
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; background: var(--paper); }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-sans); font-size: 16px; line-height: 1.7; -webkit-font-smoothing: antialiased; transition: background-color .25s var(--ease), color .25s var(--ease); }
+::selection { background: var(--red); color: var(--paper-2); }
+a { color: inherit; text-decoration: none; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+svg { display: block; }
+:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.skip-link { position: fixed; left: 12px; top: -60px; z-index: 100; background: var(--ink); color: var(--paper); padding: 10px 14px; font-family: var(--font-mono); font-size: 12px; }
+.skip-link:focus { top: 12px; }
+
+.shell { width: 100%; max-width: var(--shell); margin-inline: auto; padding-inline: var(--gutter); }
+.serif { font-family: var(--font-serif); }
+.mono-label { font-family: var(--font-mono); font-size: 11px; line-height: 1.5; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+
+/* ---------- 头部（复刻现有页头，仅用于风格对齐） ---------- */
+.site-header { position: sticky; top: 0; z-index: 40; background: color-mix(in srgb, var(--paper) 92%, transparent); border-bottom: 1px solid var(--line); backdrop-filter: blur(8px); }
+.site-header__inner { display: flex; align-items: center; gap: 18px; min-height: var(--header-h); }
+.brand { display: inline-flex; align-items: center; gap: 10px; }
+.brand__name { font-family: var(--font-serif); font-size: 17px; font-weight: 700; }
+.brand__handle { font-family: var(--font-mono); font-size: 9px; color: var(--muted); letter-spacing: .14em; }
+.slice-mark { position: relative; display: inline-grid; place-items: center; width: 30px; height: 30px; border: 1px solid var(--ink); font-family: var(--font-mono); font-size: 9px; letter-spacing: .08em; overflow: hidden; }
+.slice-mark::before { content: ""; position: absolute; left: -1px; top: -1px; width: 8px; height: 8px; border-right: 1px solid var(--red); border-bottom: 1px solid var(--red); background: var(--paper); z-index: 1; }
+.slice-mark::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 0 45%, var(--red) 45% 50%, transparent 50% 100%); opacity: .25; pointer-events: none; }
+.slice-mark--sm { width: 22px; height: 22px; font-size: 8px; }
+.slice-mark--lg { width: 46px; height: 46px; font-size: 11px; }
+.slice-mark--ghost { border-color: var(--line-strong); color: var(--muted); }
+.slice-mark__label { position: relative; z-index: 2; }
+.nav { display: flex; align-items: center; gap: 2px; margin-left: 10px; }
+.nav a { position: relative; padding: 8px 10px; font-size: 13px; color: var(--ink-2); }
+.nav a i { font-style: normal; font-family: var(--font-mono); font-size: 9px; color: var(--muted); margin-right: 5px; }
+.nav a::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 2px; height: 1px; background: var(--red); transform: scaleX(0); transform-origin: left; transition: transform .2s var(--ease); }
+.nav a:hover::after, .nav a[aria-current="page"]::after { transform: scaleX(1); }
+.nav a[aria-current="page"] { color: var(--ink); }
+.header-actions { display: flex; align-items: center; gap: 14px; margin-left: auto; font-family: var(--font-mono); font-size: 10px; color: var(--muted); letter-spacing: .06em; }
+.header-actions button { border: 0; background: transparent; padding: 4px 2px; font-family: var(--font-mono); font-size: 10px; letter-spacing: .06em; color: var(--muted); }
+.header-actions button:hover { color: var(--red); }
+.header-actions b { color: var(--ink); font-weight: 500; }
+
+/* ---------- 页头 ---------- */
+.page-head { padding: 34px 0 22px; border-bottom: 1px solid var(--line); }
+.page-head__row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; }
+.report-eyebrow { font-family: var(--font-mono); font-size: 10px; letter-spacing: .28em; color: var(--red); text-transform: uppercase; }
+.page-head__title { margin: 8px 0 0; font-family: var(--font-serif); font-size: clamp(32px, 4.6vw, 54px); font-weight: 700; line-height: 1.1; letter-spacing: -.02em; }
+.page-head__lead { max-width: 44rem; margin: 10px 0 0; color: var(--ink-2); font-size: 14px; line-height: 1.8; }
+.page-head__aside { text-align: right; }
+.page-head__aside .num { font-family: var(--font-serif); font-size: 42px; line-height: 1; }
+
+/* ---------- 灯箱图谱 ---------- */
+.kgraph { position: relative; width: 100vw; margin-left: calc(50% - 50vw); margin-top: 26px; background: var(--graphite); color: var(--bone); border-top: 1px solid var(--graphite-3); border-bottom: 1px solid var(--graphite-3); overflow: hidden; }
+.kgraph__inner { max-width: var(--shell); margin-inline: auto; padding-inline: var(--gutter); }
+.kgraph__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 13px 0 11px; border-bottom: 1px solid var(--graphite-3); }
+.kgraph__label { display: flex; align-items: center; gap: 9px; font-family: var(--font-mono); font-size: 9px; letter-spacing: .18em; color: var(--p-dim); }
+.kgraph__label b { color: var(--p-red); font-weight: 500; }
+.kgraph__tabs { display: flex; gap: 3px; margin-left: 6px; }
+.kgraph__tabs button { display: inline-flex; align-items: baseline; gap: 6px; padding: 5px 9px; border: 1px solid transparent; background: transparent; color: var(--p-dim); font-family: var(--font-mono); font-size: 9px; letter-spacing: .08em; transition: color .18s var(--ease), border-color .18s var(--ease); }
+.kgraph__tabs button i { font-style: normal; opacity: .7; }
+.kgraph__tabs button:hover { color: var(--p-bone); border-color: var(--graphite-3); }
+.kgraph__tabs button.is-active { color: var(--p-bone); border-color: var(--p-red); }
+.kgraph__tools { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.kgraph__search { position: relative; }
+.kgraph__search input { width: 190px; height: 30px; padding: 0 10px 0 28px; border: 1px solid var(--graphite-3); background: var(--graphite-2); color: var(--p-bone); font-size: 12px; outline: none; transition: width .2s var(--ease), border-color .2s var(--ease); }
+.kgraph__search input::placeholder { color: rgba(237,228,211,.35); }
+.kgraph__search input:focus { width: 240px; border-color: var(--p-red); }
+.kgraph__search svg { position: absolute; left: 8px; top: 8px; color: var(--p-dim); }
+.kgraph__mini { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 9px; border: 1px solid var(--graphite-3); background: transparent; color: var(--p-dim); font-family: var(--font-mono); font-size: 9px; letter-spacing: .08em; transition: color .18s var(--ease), border-color .18s var(--ease); }
+.kgraph__mini:hover { color: var(--p-bone); border-color: var(--p-red); }
+.kgraph__mini[aria-pressed="true"] { color: var(--p-bone); border-color: var(--p-red); }
+
+.kgraph__legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: 10px 0; border-bottom: 1px solid var(--graphite-3); }
+.kgraph__legend-title { font-family: var(--font-mono); font-size: 9px; letter-spacing: .16em; color: var(--p-dim); margin-right: 4px; }
+.kchip { display: inline-flex; align-items: center; gap: 7px; padding: 4px 9px; border: 1px solid var(--graphite-3); background: transparent; color: var(--p-bone); font-family: var(--font-mono); font-size: 9px; letter-spacing: .06em; transition: border-color .18s var(--ease), background .18s var(--ease), color .18s var(--ease); }
+.kchip span { color: var(--p-dim); }
+.kchip em { font-style: normal; color: var(--p-dim); }
+.kchip:hover { border-color: var(--p-red); }
+.kchip[aria-pressed="true"] { border-color: var(--p-red); background: rgba(224,122,85,.12); }
+.kchip[aria-pressed="true"] em { color: var(--p-red); }
+.kgraph__legend-note { margin-left: auto; font-family: var(--font-mono); font-size: 9px; letter-spacing: .06em; color: var(--p-dim); }
+.kgraph__legend-note b { color: var(--p-bone); font-weight: 500; }
+
+.kgraph__body { display: grid; grid-template-columns: minmax(0, 1fr) 300px; align-items: stretch; }
+.kgraph__stage { position: relative; min-height: 660px; overflow: hidden; cursor: grab; touch-action: none; }
+.kgraph__stage.is-dragging { cursor: grabbing; }
+.kgraph__grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(237,228,211,.055) 1px, transparent 1px), linear-gradient(90deg, rgba(237,228,211,.055) 1px, transparent 1px); background-size: 38px 38px; mask-image: radial-gradient(ellipse at 50% 50%, black 40%, transparent 82%); pointer-events: none; }
+.kgraph__glow { position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, rgba(237,228,211,.08), transparent 62%); pointer-events: none; }
+.kgraph__scan { position: absolute; left: 0; right: 0; top: -120px; height: 120px; background: linear-gradient(to bottom, transparent, rgba(224,122,85,.035) 62%, rgba(224,122,85,.24) 99%, transparent); animation: kscan 10s linear infinite; pointer-events: none; }
+@keyframes kscan { 0% { top: -120px; opacity: 0; } 10% { opacity: 1; } 88% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
+.kgraph__corner { position: absolute; width: 16px; height: 16px; border-color: var(--p-bone); border-style: solid; opacity: .55; pointer-events: none; }
+.kgraph__corner--tl { left: 14px; top: 14px; border-width: 1px 0 0 1px; }
+.kgraph__corner--tr { right: 14px; top: 14px; border-width: 1px 1px 0 0; }
+.kgraph__corner--bl { left: 14px; bottom: 14px; border-width: 0 0 1px 1px; }
+.kgraph__corner--br { right: 14px; bottom: 14px; border-width: 0 1px 1px 0; }
+.kgraph__stamp { position: absolute; right: 16px; top: 16px; padding: 2px 7px; border: 1px solid var(--p-jade); color: var(--p-jade); font-family: var(--font-mono); font-size: 9px; letter-spacing: .12em; pointer-events: none; }
+.kgraph__coord { position: absolute; right: 16px; bottom: 14px; display: flex; gap: 14px; font-family: var(--font-mono); font-size: 8px; letter-spacing: .1em; color: var(--p-dim); pointer-events: none; }
+.kgraph__coord b { color: var(--p-red); font-weight: 500; }
+.kgraph__zoom { position: absolute; left: 16px; bottom: 14px; display: flex; gap: 4px; }
+.kgraph__zoom button { width: 26px; height: 26px; border: 1px solid var(--graphite-3); background: var(--graphite-2); color: var(--p-dim); font-family: var(--font-mono); font-size: 11px; line-height: 1; }
+.kgraph__zoom button:hover { color: var(--p-bone); border-color: var(--p-red); }
+.kgraph__svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.kgraph__tip { position: absolute; z-index: 5; max-width: 240px; padding: 7px 10px; background: rgba(11,9,7,.92); border: 1px solid var(--graphite-3); pointer-events: none; opacity: 0; transform: translate(-50%, -120%); transition: opacity .14s var(--ease); }
+.kgraph__tip.is-on { opacity: 1; }
+.kgraph__tip b { display: block; font-family: var(--font-serif); font-size: 14px; line-height: 1.3; }
+.kgraph__tip span { display: block; margin-top: 3px; font-family: var(--font-mono); font-size: 9px; letter-spacing: .06em; color: var(--p-dim); }
+
+/* 图元 */
+.kring { fill: none; stroke: rgba(237,228,211,.17); stroke-width: 1; }
+.kring.is-on { stroke: rgba(224,122,85,.55); }
+.kaxis { stroke: rgba(237,228,211,.14); stroke-width: 1; stroke-dasharray: 2 4; }
+.kaxis-tick { fill: rgba(237,228,211,.5); font-family: var(--font-mono); font-size: 8px; letter-spacing: .08em; }
+.kcore-frame { fill: rgba(18,16,13,.9); stroke: var(--p-bone); stroke-width: 1; }
+.kcore-corner { fill: none; stroke: var(--p-red); stroke-width: 1.2; }
+.kcore-no { fill: var(--p-bone); font-family: var(--font-serif); font-size: 19px; font-weight: 700; text-anchor: middle; }
+.kcore-en { fill: rgba(237,228,211,.5); font-family: var(--font-mono); font-size: 7px; letter-spacing: .18em; text-anchor: middle; }
+.kedge { fill: none; stroke: rgba(237,228,211,.07); stroke-width: 1; transition: opacity .2s var(--ease), stroke .2s var(--ease); }
+.kedge.is-out { stroke: var(--p-red); stroke-width: 1.4; opacity: 1; stroke-dasharray: 3 7; animation: kflow 1.05s linear infinite; }
+.kedge.is-in { stroke: var(--p-bone); stroke-width: 1.2; opacity: .85; stroke-dasharray: 3 7; animation: kflow 1.05s linear infinite; }
+.kedge.is-dim { opacity: .25; }
+.knode { cursor: pointer; outline: none; }
+.knode__shape { fill: var(--graphite-2); stroke: var(--p-bone); stroke-width: 1.1; transform-box: fill-box; transform-origin: center; transform: scale(calc(1 + var(--b, 0) * .5)); transition: fill .18s var(--ease), stroke .18s var(--ease); }
+.knode.is-hub .knode__shape { fill: var(--p-red); stroke: var(--p-red); }
+.knode.is-dim { opacity: .15; filter: blur(.7px); }
+.knode.is-neighbor .knode__shape { stroke: var(--p-bone); stroke-width: 1.6; }
+.knode.is-focus .knode__shape { fill: var(--p-bone); stroke: var(--p-bone); }
+.knode.is-match .knode__shape { stroke: var(--p-amber); stroke-width: 1.8; }
+.knode:focus-visible .knode__shape { stroke: var(--p-amber); stroke-width: 2; }
+.knode__halo { fill: none; stroke: var(--p-red); stroke-width: 1; opacity: 0; transition: opacity .18s var(--ease); }
+.knode__glow { fill: var(--p-red); opacity: calc(var(--b, 0) * .5); pointer-events: none; }
+.knode.is-hub .knode__glow { opacity: calc(.16 + var(--b, 0) * .5); }
+.knode__pulse { fill: none; stroke: var(--p-red); stroke-width: 1; opacity: 0; transform-box: fill-box; transform-origin: center; animation: kpulse 2.6s cubic-bezier(.2,.7,.2,1) infinite; pointer-events: none; }
+@keyframes kpulse { 0% { transform: scale(.7); opacity: .75; } 78%, 100% { transform: scale(2.8); opacity: 0; } }
+@keyframes kflow { to { stroke-dashoffset: -20; } }
+.kticks { fill: none; stroke: rgba(237,228,211,.26); stroke-width: 4; }
+.ktrail { fill: none; stroke: rgba(237,228,211,.2); stroke-width: 1; stroke-linecap: round; pointer-events: none; }
+.ktrail.is-hub { stroke: rgba(224,122,85,.5); stroke-width: 1.4; }
+.knode.is-dim + .ktrail, .ktrail.is-dim { opacity: .2; }
+.kping { fill: none; stroke: var(--p-red); stroke-width: 1.2; }
+.kcore-scan { stroke: var(--p-red); stroke-width: 1; animation: kcorescan 3.4s ease-in-out infinite; }
+@keyframes kcorescan { 0%, 100% { transform: translateY(-17px); opacity: .2; } 50% { transform: translateY(17px); opacity: .85; } }
+.kcore-frame { transition: stroke .35s var(--ease); }
+.is-ping .kcore-frame { stroke: var(--p-red); }
+.knode.is-focus .knode__halo { opacity: .9; }
+.knode__label { fill: var(--p-bone); font-family: var(--font-serif); font-size: 11.5px; pointer-events: none; opacity: 0; transition: opacity .18s var(--ease); paint-order: stroke; stroke: rgba(18,16,13,.85); stroke-width: 3px; }
+.kgraph__svg.show-hubs .knode.is-hub .knode__label,
+.kgraph__svg.show-all .knode__label,
+.knode.is-focus .knode__label, .knode.is-neighbor .knode__label { opacity: 1; }
+.knode.is-dim .knode__label { opacity: 0; }
+.kgraph__svg .knode.is-label-hidden .knode__label { opacity: 0; }
+.kgraph__svg .knode.is-label-hidden.is-focus .knode__label,
+.kgraph__svg .knode.is-label-hidden.is-neighbor .knode__label { opacity: 1; }
+.kroute { fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; opacity: .85; transition: opacity .2s var(--ease); }
+.kroute.is-dim { opacity: .16; }
+.kroute--a { stroke: var(--p-red); } .kroute--b { stroke: var(--p-jade); } .kroute--c { stroke: var(--p-amber); }
+.kstep circle { fill: var(--graphite); stroke-width: 1.4; }
+.kstep text { font-family: var(--font-mono); font-size: 8px; text-anchor: middle; dominant-baseline: central; }
+.kstep--a circle { stroke: var(--p-red); } .kstep--a text { fill: var(--p-red); }
+.kstep--b circle { stroke: var(--p-jade); } .kstep--b text { fill: var(--p-jade); }
+.kstep--c circle { stroke: var(--p-amber); } .kstep--c text { fill: var(--p-amber); }
+.kstep.is-dim { opacity: .25; }
+
+/* 检查所见面板 */
+.kgraph__panel { border-left: 1px solid var(--graphite-3); background: var(--graphite-2); padding: 18px 18px 20px; min-height: 660px; max-height: 660px; overflow-y: auto; display: flex; flex-direction: column; scrollbar-width: thin; scrollbar-color: var(--graphite-3) transparent; }
+.kpanel__eyebrow { font-family: var(--font-mono); font-size: 9px; letter-spacing: .2em; color: var(--p-red); }
+.kpanel__title { margin: 8px 0 0; font-family: var(--font-serif); font-size: 22px; font-weight: 700; line-height: 1.25; }
+.kpanel__desc { margin: 8px 0 0; color: var(--p-dim); font-size: 12.5px; line-height: 1.8; }
+.kpanel__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 12px; }
+.kstamp { display: inline-flex; align-items: center; gap: 5px; padding: 2px 7px; border: 1px solid var(--graphite-3); color: var(--p-bone); font-family: var(--font-mono); font-size: 9px; letter-spacing: .1em; }
+.kstamp--red { border-color: var(--p-red); color: var(--p-red); }
+.kpanel__metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 16px; padding-top: 13px; border-top: 1px solid var(--graphite-3); }
+.kpanel__metric b { display: block; font-family: var(--font-serif); font-size: 24px; line-height: 1; }
+.kpanel__metric span { display: block; margin-top: 5px; font-family: var(--font-mono); font-size: 8.5px; letter-spacing: .1em; color: var(--p-dim); }
+.kpanel__sub { margin: 18px 0 8px; font-family: var(--font-mono); font-size: 9px; letter-spacing: .16em; color: var(--p-dim); }
+.kpanel__links { display: flex; flex-direction: column; }
+.klink { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 8px; align-items: baseline; padding: 7px 0; border-top: 1px solid var(--graphite-3); background: transparent; border-left: 0; border-right: 0; border-bottom: 0; text-align: left; color: var(--p-bone); transition: color .16s var(--ease), padding .16s var(--ease); }
+.klink:hover { color: var(--p-red); padding-left: 4px; }
+.klink i { font-style: normal; font-family: var(--font-mono); font-size: 9px; color: var(--p-red); }
+.klink b { font-family: var(--font-serif); font-size: 13.5px; font-weight: 600; line-height: 1.4; }
+.klink em { font-style: normal; font-family: var(--font-mono); font-size: 8.5px; color: var(--p-dim); }
+.kpanel__cta { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 8px; }
+.kbtn { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 7px 13px; border: 1px solid var(--p-bone); background: transparent; color: var(--p-bone); font-family: var(--font-mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; transition: background .18s var(--ease), color .18s var(--ease), border-color .18s var(--ease); }
+.kbtn:hover { background: var(--p-bone); color: var(--graphite); }
+.kbtn--primary { background: var(--p-red); border-color: var(--p-red); color: #12100d; }
+.kbtn--primary:hover { background: var(--p-bone); border-color: var(--p-bone); }
+.kpanel__foot { margin-top: auto; padding-top: 16px; font-family: var(--font-mono); font-size: 8.5px; letter-spacing: .06em; color: rgba(237,228,211,.32); line-height: 1.8; overflow-wrap: anywhere; }
+.kpanel__empty { margin-top: 26px; padding: 16px; border: 1px dashed var(--graphite-3); color: var(--p-dim); font-size: 12.5px; line-height: 1.8; }
+
+/* 证据条 */
+.kgraph__foot { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 20px; padding: 13px 0 15px; border-top: 1px solid var(--graphite-3); font-family: var(--font-mono); font-size: 9px; letter-spacing: .08em; color: var(--p-dim); }
+.kgraph__foot b { font-family: var(--font-serif); font-size: 17px; font-weight: 700; color: var(--p-bone); margin-right: 4px; letter-spacing: 0; }
+.kgraph__foot i { font-style: normal; color: var(--p-red); margin: 0 6px; }
+
+/* ---------- 阅读路径 ---------- */
+.kpaths { padding: 34px 0 8px; }
+.kpaths__head { display: flex; align-items: baseline; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.kpaths__head h2 { margin: 0; font-family: var(--font-serif); font-size: clamp(22px, 2.6vw, 32px); font-weight: 700; }
+.kpaths__head .rule { flex: 1; height: 1px; background: var(--line); }
+.kpaths__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin-top: 18px; border: 1px solid var(--line); background: var(--paper-2); }
+.kpath { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 18px 18px 16px; border: 0; border-right: 1px solid var(--line); background: transparent; text-align: left; transition: background .2s var(--ease); }
+.kpath:last-child { border-right: 0; }
+.kpath::before { content: ""; position: absolute; left: -1px; top: 0; bottom: 0; width: 2px; background: var(--red); transform: scaleY(0); transform-origin: bottom; transition: transform .3s var(--ease); }
+.kpath:hover { background: var(--paper); }
+.kpath:hover::before, .kpath[aria-pressed="true"]::before { transform: scaleY(1); }
+.kpath[aria-pressed="true"] { background: var(--paper); }
+.kpath__no { display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 9px; letter-spacing: .16em; color: var(--muted); }
+.kpath__no i { width: 8px; height: 8px; border-radius: 50%; background: var(--red); }
+.kpath--b .kpath__no i { background: var(--jade); }
+.kpath--c .kpath__no i { background: var(--amber); }
+.kpath__title { font-family: var(--font-serif); font-size: 21px; font-weight: 700; line-height: 1.3; }
+.kpath__desc { color: var(--ink-2); font-size: 12.5px; line-height: 1.75; }
+.kpath__steps { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-top: 4px; }
+.kpath__steps span { padding: 2px 7px; border: 1px solid var(--line); font-family: var(--font-mono); font-size: 9px; color: var(--ink-2); }
+.kpath__cta { margin-top: auto; padding-top: 8px; font-family: var(--font-mono); font-size: 9px; letter-spacing: .1em; color: var(--red); }
+
+/* ---------- 分层索引（保留原有可扫读列表） ---------- */
+.wiki-index { padding: 34px 0 0; }
+.wiki-layer { margin-bottom: 30px; }
+.wiki-layer__head { display: flex; align-items: baseline; gap: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.wiki-layer__title { margin: 0; font-family: var(--font-serif); font-size: 24px; font-weight: 700; }
+.wiki-layer__count { font-family: var(--font-mono); font-size: 9px; color: var(--muted); }
+.wiki-layer__jump { margin-left: auto; border: 0; background: transparent; padding: 0; font-family: var(--font-mono); font-size: 9px; letter-spacing: .1em; color: var(--red); }
+.wiki-layer__jump:hover { border-bottom: 1px solid var(--red); }
+.section-mark__rule { flex: 1; height: 1px; background: var(--line); }
+.wiki-row { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.wiki-row__no { font-family: var(--font-mono); font-size: 9px; color: var(--red); padding-top: 4px; }
+.wiki-row__title { margin: 0; font-family: var(--font-serif); font-size: 16px; font-weight: 600; }
+.wiki-row__desc { margin: 3px 0 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
+.wiki-row:hover .wiki-row__title { color: var(--red); }
+.page-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 26px 0 10px; border-top: 1px solid var(--line); }
+.btn { display: inline-flex; align-items: center; gap: 9px; min-height: 42px; padding: 9px 16px; border: 1px solid var(--ink); background: transparent; font-family: var(--font-mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; transition: background .18s var(--ease), color .18s var(--ease); }
+.btn:hover { background: var(--ink); color: var(--paper); }
+.btn--ghost { border-color: var(--line-strong); color: var(--ink-2); }
+.btn--ghost:hover { border-color: var(--red); background: transparent; color: var(--red); }
+
+/* ---------- 设计稿附注 ---------- */
+.dnotes { margin: 34px 0 0; padding: 22px 0 8px; border-top: 3px solid var(--red); }
+.dnotes__title { margin: 6px 0 16px; font-family: var(--font-serif); font-size: 26px; font-weight: 700; }
+.dnotes__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 34px; }
+.dnote h3 { margin: 0 0 8px; font-family: var(--font-mono); font-size: 10px; letter-spacing: .16em; color: var(--red); text-transform: uppercase; }
+.dnote p, .dnote li { margin: 0; color: var(--ink-2); font-size: 13px; line-height: 1.85; }
+.dnote ul { margin: 0; padding-left: 1.1em; }
+.dnote li { margin: 3px 0; }
+.dnote li::marker { color: var(--red); }
+.dnote b { color: var(--ink); font-weight: 600; }
+
+.site-footer { margin-top: 60px; border-top: 3px solid var(--red); background: var(--paper-2); }
+.site-footer__bottom { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: space-between; padding: 14px 0 28px; font-family: var(--font-mono); font-size: 10px; color: var(--muted); }
+
+@media (max-width: 1080px) {
+  .kgraph__body { grid-template-columns: minmax(0, 1fr); }
+  .kgraph__panel { border-left: 0; border-top: 1px solid var(--graphite-3); min-height: 0; max-height: none; overflow: visible; }
+  .kgraph__stage { min-height: 480px; }
+  .kpaths__grid { grid-template-columns: minmax(0, 1fr); }
+  .kpath { border-right: 0; border-bottom: 1px solid var(--line); }
+  .kpath:last-child { border-bottom: 0; }
+  .dnotes__grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .nav { display: none; }
+  .brand__handle { display: none; }
+  .header-actions { gap: 10px; }
+  .header-actions span:nth-child(-n+3) { display: none; }
+  .kgraph__tools { width: 100%; margin-left: 0; }
+  .kgraph__search input, .kgraph__search input:focus { width: 100%; }
+  .kgraph__search { flex: 1; }
+  .kgraph__legend-note { width: 100%; margin-left: 0; }
+  .page-head__aside { text-align: left; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+  .kgraph__scan { display: none; }
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#kgraph">跳到知识图谱</a>
+
+<header class="site-header">
+  <div class="shell site-header__inner">
+    <a class="brand" href="#top">
+      <span class="slice-mark" aria-hidden="true"><span class="slice-mark__label">BS</span></span>
+      <span>
+        <span class="brand__name">读片</span>
+        <span class="brand__handle">READING REPORT · VOL.07 · 2026 秋 · 洪文</span>
+      </span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="#top"><i>00</i>读片台</a>
+      <a href="#top"><i>01</i>项目</a>
+      <a href="#top"><i>02</i>文章</a>
+      <a href="#kgraph" aria-current="page"><i>03</i>知识库</a>
+      <a href="#top"><i>04</i>简历</a>
+      <a href="#top"><i>05</i>关于</a>
+    </nav>
+    <div class="header-actions">
+      <span>命令 <b>⌘K</b></span>
+      <span>检索 <b>SEARCH</b></span>
+      <span>此刻 <b>10:14</b></span>
+      <button type="button" id="modeToggle" aria-pressed="false">夜阅</button>
+    </div>
+  </div>
+</header>
+
+<main class="shell" id="top">
+  <header class="page-head">
+    <div class="page-head__row">
+      <div>
+        <div class="report-eyebrow">LITERATURE / 知识库</div>
+        <h1 class="page-head__title">40 篇 Agent 知识，一张图谱</h1>
+        <p class="page-head__lead">不是链接收藏夹：每篇文档单一真相来源，概念之间用相对链接互链——正文里的 162 条互链，就是这张图谱的边。索引即导航。</p>
+      </div>
+      <div class="page-head__aside">
+        <div class="mono-label">DOCUMENTS</div>
+        <div class="num">40</div>
+        <div class="mono-label">篇 / 5 层</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ 灯箱图谱（替换原「四层结构」条形图区块） ============ -->
+  <section class="kgraph" id="kgraph" aria-label="知识图谱">
+    <div class="kgraph__inner">
+      <div class="kgraph__bar">
+        <div class="kgraph__label"><b>PLATE 03</b> · KNOWLEDGE GRAPH · 40 SLICES / 162 LINKS</div>
+        <div class="kgraph__tabs" role="tablist" aria-label="图谱视图">
+          <button type="button" role="tab" data-mode="rings" aria-selected="true" class="is-active"><i>01</i>分层环 RINGS</button>
+          <button type="button" role="tab" data-mode="force" aria-selected="false"><i>02</i>关系网 LINKS</button>
+          <button type="button" role="tab" data-mode="paths" aria-selected="false"><i>03</i>路径 PATHS</button>
+        </div>
+        <div class="kgraph__tools">
+          <label class="kgraph__search">
+            <span class="sr-only">检索切片</span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+            <input type="search" id="kq" placeholder="检索切片：RAG / 记忆 / 评测" autocomplete="off">
+          </label>
+          <button type="button" class="kgraph__mini" id="kLabels" aria-pressed="false">标签 · 枢纽</button>
+          <button type="button" class="kgraph__mini" id="kMotion" aria-pressed="true">节律 · 开</button>
+          <button type="button" class="kgraph__mini" id="kReset">复位</button>
+        </div>
+      </div>
+
+      <div class="kgraph__legend" aria-label="图层筛选">
+        <span class="kgraph__legend-title">LAYERS</span>
+        <span id="kchips" style="display:contents"></span>
+        <span class="kgraph__legend-note">形状 = 层 · <b>红</b> = 枢纽（入链 ≥ 8）· 线 = 正文互链</span>
+      </div>
+
+      <div class="kgraph__body">
+        <div class="kgraph__stage" id="kstage">
+          <div class="kgraph__glow" aria-hidden="true"></div>
+          <div class="kgraph__grid" aria-hidden="true"></div>
+          <div class="kgraph__scan" aria-hidden="true"></div>
+          <span class="kgraph__corner kgraph__corner--tl" aria-hidden="true"></span>
+          <span class="kgraph__corner kgraph__corner--tr" aria-hidden="true"></span>
+          <span class="kgraph__corner kgraph__corner--bl" aria-hidden="true"></span>
+          <span class="kgraph__corner kgraph__corner--br" aria-hidden="true"></span>
+          <span class="kgraph__stamp" aria-hidden="true">DATA · 2026-12 · v8.2</span>
+          <svg class="kgraph__svg show-hubs" id="ksvg" viewBox="0 0 760 640" preserveAspectRatio="xMidYMid meet" role="group" aria-label="知识关系图谱，40 个节点，162 条连线"></svg>
+          <div class="kgraph__tip" id="ktip" role="status" aria-live="polite"></div>
+          <div class="kgraph__zoom">
+            <button type="button" id="kZoomIn" aria-label="放大">+</button>
+            <button type="button" id="kZoomOut" aria-label="缩小">−</button>
+            <button type="button" id="kZoomFit" aria-label="适应画布">⤢</button>
+          </div>
+          <div class="kgraph__coord" aria-hidden="true"><span id="ktime">T+00:00.0</span><span id="kcoord">X 0000 · Y 0000 · Z 1.00</span></div>
+        </div>
+
+        <aside class="kgraph__panel" id="kpanel" aria-live="polite"></aside>
+      </div>
+
+      <div class="kgraph__foot">
+        <span><b>40</b>篇<i>/</i><b>5</b>层<i>/</i><b>162</b>条互链<i>/</i><b>18</b>大领域<i>/</i><b>3</b>条阅读路径</span>
+        <span>枢纽 · <b>上下文工程</b>入链 12</span>
+        <span>数据源 · src/content/wiki/*.md（构建期解析互链）</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 阅读路径（点击在图谱里点亮路线） ============ -->
+  <section class="kpaths" aria-labelledby="kpaths-title">
+    <div class="kpaths__head">
+      <span class="mono-label">阅读路径 / 从这里开始</span>
+      <h2 id="kpaths-title">三条路径，点亮图谱</h2>
+      <span class="rule" aria-hidden="true"></span>
+      <span class="mono-label">点击卡片 → 图谱高亮路线</span>
+    </div>
+    <div class="kpaths__grid" id="kpathGrid"></div>
+  </section>
+
+  <!-- ============ 分层索引（保留：可扫读 / 可 SEO / 可键盘） ============ -->
+  <section class="wiki-index" aria-label="分层索引">
+    <div class="kpaths__head" style="margin-bottom:22px">
+      <span class="mono-label">索引 / INDEX</span>
+      <h2>五层目录</h2>
+      <span class="rule" aria-hidden="true"></span>
+      <span class="mono-label">图谱的文本版 · 40 条</span>
+    </div>
+    <div id="kindex"></div>
+  </section>
+
+  <div class="page-foot">
+    <p class="mono-label">40 篇原文位于 `src/content/wiki/`，与 GitHub 同源；站内互链自动改写。</p>
+    <a href="#top" class="btn btn--ghost">去看文章 →</a>
+  </div>
+
+  <!-- ============ 设计稿附注 ============ -->
+  <section class="dnotes" aria-labelledby="dnotes-title">
+    <div class="report-eyebrow">DESIGN NOTES · 设计稿附注</div>
+    <h2 class="dnotes__title" id="dnotes-title">知识灯箱：把「统计表」改成「可调阅的影像」</h2>
+    <div class="dnotes__grid">
+      <div class="dnote">
+        <h3>01 · 创意概念</h3>
+        <p>站点母题是「纸本报告 × 医学影像灯箱」。原来的四层条形图是<b>统计表</b>；改造后是一张<b>灯箱影像</b>：40 篇文档是 40 张切片，按五层排成同心环（由内到外 = 理论 → 工具 → 方法论 → 规范封装 → 作战），互链是它们之间的连线。访客像阅片一样：选层 → 找灶（枢纽）→ 看关联 → 调阅原文。中心沿用品牌符号「切片框」。</p>
+      </div>
+      <div class="dnote">
+        <h3>02 · 三个视图</h3>
+        <ul>
+          <li><b>分层环 RINGS</b>（默认）：五层同心环 + 枢纽标红，替代原条形图，层序与篇数一眼可读。</li>
+          <li><b>关系网 LINKS</b>：力导向布局，只画真实互链，节点大小 = 度数，看知识依赖的真实形状。</li>
+          <li><b>路径 PATHS</b>：三条阅读路径以朱砂 / 玉 / 琥珀三色路线叠加，带站序编号。</li>
+        </ul>
+      </div>
+      <div class="dnote">
+        <h3>03 · 交互与状态</h3>
+        <ul>
+          <li>悬停预览（邻居高亮、其余降噪、浮动标签）；点击锁定并写入右侧「检查所见」。</li>
+          <li>图层筛选、关键词检索（无结果有空状态）、标签密度切换、缩放 / 拖拽 / 复位。</li>
+          <li>键盘可达：节点可 Tab 聚焦、Enter 锁定；<code>prefers-reduced-motion</code> 时全部动效自动关闭。</li>
+          <li>顶栏「节律 · 开 / 关」可随时冻结画面，方便截图与对比。</li>
+          <li>窄屏：面板落到图谱下方，路径卡与图例纵向堆叠。</li>
+        </ul>
+      </div>
+      <div class="dnote">
+        <h3>04 · 数据与降级</h3>
+        <ul>
+          <li>节点来自 <code>content/wiki/index.ts</code>；边来自正文相对链接解析（162 条，构建期生成 JSON，运行时零解析）。</li>
+          <li>不引入 d3：自写环形布局 + 约 60 行力导向，包体积无增量。</li>
+          <li>降级：脚本不可用时仍保留「五层目录」文本索引；图谱可访问性由目录兜底。</li>
+        </ul>
+      </div>
+      <div class="dnote">
+        <h3>05 · 改造范围（确认后执行）</h3>
+        <ul>
+          <li>新增 <code>content/wiki/graph.ts</code>（或构建脚本产出 <code>graph.json</code>）。</li>
+          <li>新增 <code>components/wiki/KnowledgeGraph.tsx</code> + <code>report.css</code> 追加 <code>.kgraph-*</code> 段。</li>
+          <li>改 <code>pages/Wiki.tsx</code>：条形图区块 → 灯箱图谱；路径卡接入高亮；分层列表保留。</li>
+          <li>不动：文档渲染链路、路由、其余页面、主题令牌。</li>
+        </ul>
+      </div>
+      <div class="dnote">
+        <h3>07 · 节律与动效（本次新增）</h3>
+        <ul>
+          <li><b>环向慢旋</b>：每层环以恒定角速度旋转，逐层反向（约 120–350 秒一圈），刻度环与节点同步。</li>
+          <li><b>径向行波</b>：节点沿半径做同周期（5.4s）正弦浮动，按环内序号错相，形成绕环传播的波。</li>
+          <li><b>中心脉冲</b>：切片框每 4.6s 发出一圈扩散环，扫过节点时节点提亮并微放大。</li>
+          <li><b>枢纽心跳 + 拖尾</b>：枢纽节点周期性发出光晕环；每个节点带一段指向运动方向的拖尾弧。</li>
+          <li><b>连线流动</b>：选中 / 悬停时，相关连线沿引用方向流动；失焦节点轻微虚化。</li>
+          <li>全部由 3 个恒定周期驱动，不含随机抖动；关系网模式下改为低频正弦漂移。</li>
+        </ul>
+      </div>
+      <div class="dnote">
+        <h3>06 · 待确认</h3>
+        <ul>
+          <li>标题是否改为「40 篇 Agent 知识，一张图谱」（现为「五层结构」）。</li>
+          <li>灯箱是否做<b>通栏出血</b>（本稿按通栏做，更像首页的石墨灯箱间奏）。</li>
+          <li>默认视图用「分层环」还是「关系网」。</li>
+          <li>是否需要把「枢纽 TOP 5」做成常驻榜单。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="shell site-footer__bottom">
+    <span>© 2026 张栋栋 · 北省 ｜ 设计稿 · 非最终实现</span>
+    <span>本稿数据为真实互链解析结果 · 示例仅用于设计评审</span>
+  </div>
+</footer>
+
+<script id="kgraph-data" type="application/json">{"layers":["理论层","选型与工具层","流程方法论层","规范与能力封装层","FDE 作战层"],"nodes":[{"slug":"Agent_Architecture_Wiki","title":"Agent 核心架构","layer":"理论层","description":"Agent 由什么构成、如何运转？ReAct / Agent Loop / workflow / ETCLOVG。","idx":0,"in":10,"out":5,"layerIdx":0},{"slug":"Agent_Harness_Engineering_Wiki","title":"Agent Harness 详解","layer":"理论层","description":"怎么让 Agent 可靠干活？ETCLOVG 七层框架 + Harness 自动合成。","idx":1,"in":6,"out":9,"layerIdx":0},{"slug":"Harness_Model_CoEvolution_Wiki","title":"Harness×模型协同进化","layer":"理论层","description":"harness 与模型如何互相塑造？“模型吃 harness”之争。","idx":2,"in":1,"out":2,"layerIdx":0},{"slug":"Context_Engineering_Wiki","title":"上下文工程","layer":"理论层","description":"怎么系统性地管好上下文？系统化框架与最佳实践。","idx":3,"in":12,"out":3,"layerIdx":0},{"slug":"Context_Rot_Wiki","title":"上下文腐烂","layer":"理论层","description":"上下文为什么越用越烂？如何测量、防御。","idx":4,"in":10,"out":3,"layerIdx":0},{"slug":"Agent_Memory_Wiki","title":"Agent 记忆系统","layer":"理论层","description":"记忆怎么分层、怎么选框架？深度解析。","idx":5,"in":4,"out":2,"layerIdx":0},{"slug":"Memory_Engineering_Wiki","title":"记忆系统工程化","layer":"理论层","description":"记忆生产级怎么做？冲突 / 编辑 / 评估 / 防坑。","idx":6,"in":1,"out":4,"layerIdx":0},{"slug":"Memory_Security_Wiki","title":"记忆安全与对抗","layer":"理论层","description":"记忆投毒 / 提取攻击怎么防？","idx":7,"in":6,"out":2,"layerIdx":0},{"slug":"Prompt_Engineering_Wiki","title":"Prompt Engineering","layer":"理论层","description":"怎么对模型说话？CoT / ToT / 官方方法 / 程序化优化。","idx":8,"in":2,"out":3,"layerIdx":0},{"slug":"Agent_Observability_Security_Wiki","title":"可观测性与安全治理","layer":"理论层","description":"怎么“看得见”与“管得住”Agent？三支柱 + OWASP 全谱。","idx":9,"in":7,"out":2,"layerIdx":0},{"slug":"Agent_Tools_Selection_Wiki","title":"Agent 工具生态与选型","layer":"选型与工具层","description":"Claude Code / Codex / Cursor 怎么选？怎么配合？","idx":10,"in":4,"out":1,"layerIdx":1},{"slug":"Domestic_Toolchain_Wiki","title":"国产工具链对比分析","layer":"选型与工具层","description":"TRAE / Kimi Code / DeepSeek Harness / 通义灵码 怎么选？与国外差距在哪？","idx":11,"in":0,"out":2,"layerIdx":1},{"slug":"Vibe_Coding_Methodology_Wiki","title":"Vibe Coding 防屎山方法论","layer":"流程方法论层","description":"如何避免 AI 写出屎山？文档优先 / 审问 / 五阶段。","idx":12,"in":2,"out":2,"layerIdx":2},{"slug":"Research_Agent_Workflow_Wiki","title":"科研 Agent 工作流","layer":"流程方法论层","description":"科研项目如何用 Agent 从 0 到 1？","idx":13,"in":0,"out":2,"layerIdx":2},{"slug":"AI_Coding_Quality_Gate_Wiki","title":"AI 编码质量防线","layer":"流程方法论层","description":"如何让 AI 用证据证明“做完了”？","idx":14,"in":5,"out":3,"layerIdx":2},{"slug":"RAG_Practice_Wiki","title":"RAG 实战全链路","layer":"流程方法论层","description":"RAG 系统怎么从数据到评估完整落地？","idx":15,"in":7,"out":2,"layerIdx":2},{"slug":"Agentic_RAG_Wiki","title":"Agentic RAG 深入实战","layer":"流程方法论层","description":"LLM 自主检索怎么做？模式 / 框架 / 护栏。","idx":16,"in":3,"out":4,"layerIdx":2},{"slug":"Graph_RAG_Deep_Dive_Wiki","title":"Graph RAG 深入实战","layer":"流程方法论层","description":"何时用 Graph RAG？怎么落地？成本如何？","idx":17,"in":2,"out":2,"layerIdx":2},{"slug":"Multi_Agent_Design_Wiki","title":"多智能体协作设计","layer":"流程方法论层","description":"多 agent 怎么协作？模式 / 框架 / 成本与风险。","idx":18,"in":7,"out":2,"layerIdx":2},{"slug":"Multi_Agent_Protocol_Wiki","title":"多智能体通信协议","layer":"流程方法论层","description":"MCP / A2A / Handoffs 怎么选？怎么实现？","idx":19,"in":1,"out":3,"layerIdx":2},{"slug":"Multi_Agent_Security_Wiki","title":"多智能体安全与滥用","layer":"流程方法论层","description":"注入传播 / 流氓代理 / 级联失败怎么防？","idx":20,"in":4,"out":3,"layerIdx":2},{"slug":"Multi_Agent_Evaluation_Wiki","title":"多智能体评测与基准","layer":"流程方法论层","description":"多 agent 系统怎么测？基准怎么选？方法学批判。","idx":21,"in":4,"out":2,"layerIdx":2},{"slug":"Agent_Benchmarks_Wiki","title":"评测基准盘点","layer":"流程方法论层","description":"有哪些评测基准、各测什么、怎么选、怎么防被分数骗？","idx":22,"in":2,"out":10,"layerIdx":2},{"slug":"Eval_Infrastructure_Wiki","title":"评估基础设施搭建","layer":"流程方法论层","description":"怎么建自己的评估体系？Golden Set / Judge / 门禁。","idx":23,"in":11,"out":3,"layerIdx":2},{"slug":"Prompt_Optimization_Practice_Wiki","title":"Prompt 自动优化实战","layer":"流程方法论层","description":"DSPy 怎么落地？何时程序化 vs 手工？","idx":24,"in":1,"out":3,"layerIdx":2},{"slug":"Domain_Deployment_Wiki","title":"领域落地实战","layer":"流程方法论层","description":"金融 / 法律 / 医疗怎么落地？合规 / 溯源 / 评测。","idx":25,"in":3,"out":4,"layerIdx":2},{"slug":"Enterprise_Agent_Platform_Wiki","title":"企业级 Agent 平台","layer":"流程方法论层","description":"怎么从单 Agent 走向组织级平台？架构、治理、权限与评测闭环。","idx":26,"in":3,"out":9,"layerIdx":2},{"slug":"Agent_Data_Flywheel_Wiki","title":"Agent 数据飞轮","layer":"流程方法论层","description":"怎么把行为日志变成下一版更好的 Agent？数据闭环工程。","idx":27,"in":1,"out":7,"layerIdx":2},{"slug":"Agent_Fine_Tuning_Wiki","title":"微调与 RL 实战","layer":"流程方法论层","description":"什么时候才该微调？SFT / RLHF / RLVR、数据构造与回滚门禁。","idx":28,"in":1,"out":5,"layerIdx":2},{"slug":"Agent_Economics_Wiki","title":"Agent 经济性","layer":"流程方法论层","description":"token 成本怎么算、怎么控？成本-精度怎么权衡？","idx":29,"in":3,"out":3,"layerIdx":2},{"slug":"Hallucination_Governance_Wiki","title":"幻觉治理专题","layer":"流程方法论层","description":"幻觉成因 / 检测 / 缓解怎么全谱治理？","idx":30,"in":3,"out":7,"layerIdx":2},{"slug":"LLM_Wiki","title":"上下文文件编写指南","layer":"规范与能力封装层","description":"CLAUDE.md / AGENTS.md 怎么写？","idx":31,"in":3,"out":0,"layerIdx":3},{"slug":"LLM_Skills_Wiki","title":"Agent Skills 完全指南","layer":"规范与能力封装层","description":"Skill 是什么、怎么写、怎么选？","idx":32,"in":6,"out":0,"layerIdx":3},{"slug":"FDE_Role_Competency_Wiki","title":"FDE 职业与能力地图","layer":"FDE 作战层","description":"FDE 是什么、干什么、要会什么？五阶段工作流与 L1–L3 能力地图。","idx":33,"in":2,"out":6,"layerIdx":4},{"slug":"FDE_Scenario_Cards_Wiki","title":"FDE 现场场景卡","layer":"FDE 作战层","description":"POC / 评测 / RAG / 幻觉等 8 张高频场景卡，2 分钟读懂。","idx":34,"in":5,"out":19,"layerIdx":4},{"slug":"FDE_Troubleshooting_Tree_Wiki","title":"FDE 现场排障树","layer":"FDE 作战层","description":"客户现场该查什么、怎么判断？11 节点决策树 + 5 分钟快筛。","idx":35,"in":8,"out":10,"layerIdx":4},{"slug":"FDE_SOP_Library_Wiki","title":"FDE 交付 SOP 库","layer":"FDE 作战层","description":"POC / 上线 / 验收 / 交接四套 SOP，每步有判定与产物。","idx":36,"in":3,"out":2,"layerIdx":4},{"slug":"FDE_Delivery_Templates_Wiki","title":"FDE 交付模板","layer":"FDE 作战层","description":"12 个可直接复制的模板与 4 套检查清单，写清谁填、给谁看。","idx":37,"in":3,"out":1,"layerIdx":4},{"slug":"FDE_Metrics_Glossary_Wiki","title":"FDE 指标口径","layer":"FDE 作战层","description":"客户问「效果怎么算」：指标定义、算法、阈值与误用警告。","idx":38,"in":3,"out":5,"layerIdx":4},{"slug":"FDE_Case_Asset_Library_Wiki","title":"FDE 案例资产库","layer":"FDE 作战层","description":"公开案例 + 自有案例空位，按统一字段沉淀可复用素材。","idx":39,"in":3,"out":5,"layerIdx":4}],"edges":[["Agent_Architecture_Wiki","Context_Engineering_Wiki"],["Agent_Architecture_Wiki","Context_Rot_Wiki"],["Agent_Architecture_Wiki","AI_Coding_Quality_Gate_Wiki"],["Agent_Architecture_Wiki","LLM_Skills_Wiki"],["Agent_Architecture_Wiki","LLM_Wiki"],["Agent_Harness_Engineering_Wiki","Agent_Architecture_Wiki"],["Agent_Harness_Engineering_Wiki","LLM_Skills_Wiki"],["Agent_Harness_Engineering_Wiki","Context_Engineering_Wiki"],["Agent_Harness_Engineering_Wiki","Context_Rot_Wiki"],["Agent_Harness_Engineering_Wiki","Agent_Memory_Wiki"],["Agent_Harness_Engineering_Wiki","Multi_Agent_Design_Wiki"],["Agent_Harness_Engineering_Wiki","AI_Coding_Quality_Gate_Wiki"],["Agent_Harness_Engineering_Wiki","Vibe_Coding_Methodology_Wiki"],["Agent_Harness_Engineering_Wiki","Memory_Security_Wiki"],["Harness_Model_CoEvolution_Wiki","Agent_Harness_Engineering_Wiki"],["Harness_Model_CoEvolution_Wiki","Multi_Agent_Evaluation_Wiki"],["Context_Engineering_Wiki","Context_Rot_Wiki"],["Context_Engineering_Wiki","LLM_Wiki"],["Context_Engineering_Wiki","LLM_Skills_Wiki"],["Context_Rot_Wiki","LLM_Wiki"],["Context_Rot_Wiki","LLM_Skills_Wiki"],["Context_Rot_Wiki","Context_Engineering_Wiki"],["Agent_Memory_Wiki","Agent_Architecture_Wiki"],["Agent_Memory_Wiki","Context_Engineering_Wiki"],["Memory_Engineering_Wiki","Agent_Memory_Wiki"],["Memory_Engineering_Wiki","Context_Engineering_Wiki"],["Memory_Engineering_Wiki","Context_Rot_Wiki"],["Memory_Engineering_Wiki","Memory_Security_Wiki"],["Memory_Security_Wiki","Agent_Memory_Wiki"],["Memory_Security_Wiki","Agent_Architecture_Wiki"],["Prompt_Engineering_Wiki","Context_Engineering_Wiki"],["Prompt_Engineering_Wiki","Agent_Architecture_Wiki"],["Prompt_Engineering_Wiki","Context_Rot_Wiki"],["Agent_Observability_Security_Wiki","Agent_Harness_Engineering_Wiki"],["Agent_Observability_Security_Wiki","Memory_Security_Wiki"],["Agent_Tools_Selection_Wiki","Agent_Architecture_Wiki"],["Domestic_Toolchain_Wiki","Agent_Tools_Selection_Wiki"],["Domestic_Toolchain_Wiki","Agent_Harness_Engineering_Wiki"],["Vibe_Coding_Methodology_Wiki","Agent_Architecture_Wiki"],["Vibe_Coding_Methodology_Wiki","Context_Engineering_Wiki"],["Research_Agent_Workflow_Wiki","Agent_Architecture_Wiki"],["Research_Agent_Workflow_Wiki","Context_Engineering_Wiki"],["AI_Coding_Quality_Gate_Wiki","Vibe_Coding_Methodology_Wiki"],["AI_Coding_Quality_Gate_Wiki","Context_Engineering_Wiki"],["AI_Coding_Quality_Gate_Wiki","Agent_Architecture_Wiki"],["RAG_Practice_Wiki","Context_Rot_Wiki"],["RAG_Practice_Wiki","Context_Engineering_Wiki"],["Agentic_RAG_Wiki","RAG_Practice_Wiki"],["Agentic_RAG_Wiki","Agent_Architecture_Wiki"],["Agentic_RAG_Wiki","Prompt_Engineering_Wiki"],["Agentic_RAG_Wiki","Graph_RAG_Deep_Dive_Wiki"],["Graph_RAG_Deep_Dive_Wiki","RAG_Practice_Wiki"],["Graph_RAG_Deep_Dive_Wiki","Context_Rot_Wiki"],["Multi_Agent_Design_Wiki","Agent_Architecture_Wiki"],["Multi_Agent_Design_Wiki","Context_Engineering_Wiki"],["Multi_Agent_Protocol_Wiki","Multi_Agent_Design_Wiki"],["Multi_Agent_Protocol_Wiki","Memory_Security_Wiki"],["Multi_Agent_Protocol_Wiki","Agent_Observability_Security_Wiki"],["Multi_Agent_Security_Wiki","Multi_Agent_Design_Wiki"],["Multi_Agent_Security_Wiki","Memory_Security_Wiki"],["Multi_Agent_Security_Wiki","Agent_Observability_Security_Wiki"],["Multi_Agent_Evaluation_Wiki","Multi_Agent_Design_Wiki"],["Multi_Agent_Evaluation_Wiki","Agent_Harness_Engineering_Wiki"],["Agent_Benchmarks_Wiki","Multi_Agent_Evaluation_Wiki"],["Agent_Benchmarks_Wiki","Eval_Infrastructure_Wiki"],["Agent_Benchmarks_Wiki","RAG_Practice_Wiki"],["Agent_Benchmarks_Wiki","Agentic_RAG_Wiki"],["Agent_Benchmarks_Wiki","Agent_Memory_Wiki"],["Agent_Benchmarks_Wiki","Memory_Engineering_Wiki"],["Agent_Benchmarks_Wiki","Multi_Agent_Security_Wiki"],["Agent_Benchmarks_Wiki","Agent_Observability_Security_Wiki"],["Agent_Benchmarks_Wiki","Agent_Harness_Engineering_Wiki"],["Agent_Benchmarks_Wiki","Harness_Model_CoEvolution_Wiki"],["Eval_Infrastructure_Wiki","Multi_Agent_Evaluation_Wiki"],["Eval_Infrastructure_Wiki","AI_Coding_Quality_Gate_Wiki"],["Eval_Infrastructure_Wiki","Agent_Observability_Security_Wiki"],["Prompt_Optimization_Practice_Wiki","Prompt_Engineering_Wiki"],["Prompt_Optimization_Practice_Wiki","Agent_Harness_Engineering_Wiki"],["Prompt_Optimization_Practice_Wiki","Eval_Infrastructure_Wiki"],["Domain_Deployment_Wiki","RAG_Practice_Wiki"],["Domain_Deployment_Wiki","Graph_RAG_Deep_Dive_Wiki"],["Domain_Deployment_Wiki","Agentic_RAG_Wiki"],["Domain_Deployment_Wiki","Eval_Infrastructure_Wiki"],["Enterprise_Agent_Platform_Wiki","LLM_Skills_Wiki"],["Enterprise_Agent_Platform_Wiki","Multi_Agent_Design_Wiki"],["Enterprise_Agent_Platform_Wiki","FDE_Role_Competency_Wiki"],["Enterprise_Agent_Platform_Wiki","FDE_Case_Asset_Library_Wiki"],["Enterprise_Agent_Platform_Wiki","FDE_Troubleshooting_Tree_Wiki"],["Enterprise_Agent_Platform_Wiki","Domain_Deployment_Wiki"],["Enterprise_Agent_Platform_Wiki","Eval_Infrastructure_Wiki"],["Enterprise_Agent_Platform_Wiki","FDE_Scenario_Cards_Wiki"],["Enterprise_Agent_Platform_Wiki","FDE_SOP_Library_Wiki"],["Agent_Data_Flywheel_Wiki","Agent_Observability_Security_Wiki"],["Agent_Data_Flywheel_Wiki","Memory_Security_Wiki"],["Agent_Data_Flywheel_Wiki","Eval_Infrastructure_Wiki"],["Agent_Data_Flywheel_Wiki","Agent_Fine_Tuning_Wiki"],["Agent_Data_Flywheel_Wiki","FDE_SOP_Library_Wiki"],["Agent_Data_Flywheel_Wiki","FDE_Metrics_Glossary_Wiki"],["Agent_Data_Flywheel_Wiki","FDE_Troubleshooting_Tree_Wiki"],["Agent_Fine_Tuning_Wiki","Eval_Infrastructure_Wiki"],["Agent_Fine_Tuning_Wiki","Agent_Data_Flywheel_Wiki"],["Agent_Fine_Tuning_Wiki","FDE_Delivery_Templates_Wiki"],["Agent_Fine_Tuning_Wiki","Prompt_Optimization_Practice_Wiki"],["Agent_Fine_Tuning_Wiki","FDE_Metrics_Glossary_Wiki"],["Agent_Economics_Wiki","Multi_Agent_Design_Wiki"],["Agent_Economics_Wiki","Eval_Infrastructure_Wiki"],["Agent_Economics_Wiki","Agent_Observability_Security_Wiki"],["Hallucination_Governance_Wiki","Context_Rot_Wiki"],["Hallucination_Governance_Wiki","RAG_Practice_Wiki"],["Hallucination_Governance_Wiki","Multi_Agent_Security_Wiki"],["Hallucination_Governance_Wiki","AI_Coding_Quality_Gate_Wiki"],["Hallucination_Governance_Wiki","Agentic_RAG_Wiki"],["Hallucination_Governance_Wiki","Eval_Infrastructure_Wiki"],["Hallucination_Governance_Wiki","Agent_Economics_Wiki"],["FDE_Role_Competency_Wiki","FDE_Scenario_Cards_Wiki"],["FDE_Role_Competency_Wiki","Agent_Tools_Selection_Wiki"],["FDE_Role_Competency_Wiki","FDE_Troubleshooting_Tree_Wiki"],["FDE_Role_Competency_Wiki","LLM_Skills_Wiki"],["FDE_Role_Competency_Wiki","Eval_Infrastructure_Wiki"],["FDE_Role_Competency_Wiki","Hallucination_Governance_Wiki"],["FDE_Scenario_Cards_Wiki","FDE_Troubleshooting_Tree_Wiki"],["FDE_Scenario_Cards_Wiki","AI_Coding_Quality_Gate_Wiki"],["FDE_Scenario_Cards_Wiki","Agent_Tools_Selection_Wiki"],["FDE_Scenario_Cards_Wiki","Eval_Infrastructure_Wiki"],["FDE_Scenario_Cards_Wiki","Context_Rot_Wiki"],["FDE_Scenario_Cards_Wiki","RAG_Practice_Wiki"],["FDE_Scenario_Cards_Wiki","Hallucination_Governance_Wiki"],["FDE_Scenario_Cards_Wiki","Multi_Agent_Design_Wiki"],["FDE_Scenario_Cards_Wiki","Multi_Agent_Protocol_Wiki"],["FDE_Scenario_Cards_Wiki","Agent_Economics_Wiki"],["FDE_Scenario_Cards_Wiki","Domain_Deployment_Wiki"],["FDE_Scenario_Cards_Wiki","Enterprise_Agent_Platform_Wiki"],["FDE_Scenario_Cards_Wiki","Agent_Benchmarks_Wiki"],["FDE_Scenario_Cards_Wiki","Context_Engineering_Wiki"],["FDE_Scenario_Cards_Wiki","Multi_Agent_Security_Wiki"],["FDE_Scenario_Cards_Wiki","Multi_Agent_Evaluation_Wiki"],["FDE_Scenario_Cards_Wiki","FDE_Metrics_Glossary_Wiki"],["FDE_Scenario_Cards_Wiki","FDE_Delivery_Templates_Wiki"],["FDE_Scenario_Cards_Wiki","FDE_Case_Asset_Library_Wiki"],["FDE_Troubleshooting_Tree_Wiki","Agent_Tools_Selection_Wiki"],["FDE_Troubleshooting_Tree_Wiki","RAG_Practice_Wiki"],["FDE_Troubleshooting_Tree_Wiki","Eval_Infrastructure_Wiki"],["FDE_Troubleshooting_Tree_Wiki","Agent_Benchmarks_Wiki"],["FDE_Troubleshooting_Tree_Wiki","Context_Rot_Wiki"],["FDE_Troubleshooting_Tree_Wiki","Agent_Economics_Wiki"],["FDE_Troubleshooting_Tree_Wiki","Hallucination_Governance_Wiki"],["FDE_Troubleshooting_Tree_Wiki","Agent_Observability_Security_Wiki"],["FDE_Troubleshooting_Tree_Wiki","Multi_Agent_Security_Wiki"],["FDE_Troubleshooting_Tree_Wiki","Domain_Deployment_Wiki"],["FDE_SOP_Library_Wiki","FDE_Troubleshooting_Tree_Wiki"],["FDE_SOP_Library_Wiki","FDE_Scenario_Cards_Wiki"],["FDE_Delivery_Templates_Wiki","FDE_Troubleshooting_Tree_Wiki"],["FDE_Metrics_Glossary_Wiki","FDE_Troubleshooting_Tree_Wiki"],["FDE_Metrics_Glossary_Wiki","Enterprise_Agent_Platform_Wiki"],["FDE_Metrics_Glossary_Wiki","FDE_Case_Asset_Library_Wiki"],["FDE_Metrics_Glossary_Wiki","FDE_Scenario_Cards_Wiki"],["FDE_Metrics_Glossary_Wiki","FDE_Delivery_Templates_Wiki"],["FDE_Case_Asset_Library_Wiki","FDE_Role_Competency_Wiki"],["FDE_Case_Asset_Library_Wiki","FDE_Scenario_Cards_Wiki"],["FDE_Case_Asset_Library_Wiki","FDE_SOP_Library_Wiki"],["FDE_Case_Asset_Library_Wiki","Enterprise_Agent_Platform_Wiki"],["FDE_Case_Asset_Library_Wiki","FDE_Troubleshooting_Tree_Wiki"]],"paths":[{"title":"Agent 工程入门","en":"AGENT ENGINEERING","description":"从 Agent 架构到上下文工程，再到 AI 编码质量门禁。","slugs":[{"slug":"Agent_Architecture_Wiki","note":"Agent 由什么构成"},{"slug":"Agent_Harness_Engineering_Wiki","note":"怎么让 Agent 可靠干活"},{"slug":"Context_Engineering_Wiki","note":"怎么管好上下文"},{"slug":"AI_Coding_Quality_Gate_Wiki","note":"怎么用证据证明做完了"}]},{"title":"RAG 落地路径","en":"RAG IN PRODUCTION","description":"从基础 RAG 到 Agentic / Graph RAG，再到评估基础设施。","slugs":[{"slug":"RAG_Practice_Wiki","note":"RAG 全链路"},{"slug":"Agentic_RAG_Wiki","note":"LLM 自主检索"},{"slug":"Graph_RAG_Deep_Dive_Wiki","note":"何时用图谱"},{"slug":"Eval_Infrastructure_Wiki","note":"怎么建评估"}]},{"title":"高风险 AI 治理","en":"TRUST & GOVERNANCE","description":"幻觉治理、可观测性与安全、领域落地。","slugs":[{"slug":"Hallucination_Governance_Wiki","note":"幻觉全谱治理"},{"slug":"Agent_Observability_Security_Wiki","note":"看得见与管得住"},{"slug":"Domain_Deployment_Wiki","note":"金融/法律/医疗落地"}]}],"stats":{"docs":40,"layers":5,"edges":162}}</script>
+<script>
+(() => {
+  const DATA = JSON.parse(document.getElementById('kgraph-data').textContent);
+  const { layers: LAYERS, nodes: NODES, edges: EDGES, paths: PATHS } = DATA;
+  const bySlug = Object.fromEntries(NODES.map(n => [n.slug, n]));
+  const adj = Object.fromEntries(NODES.map(n => [n.slug, { out: [], in: [] }]));
+  EDGES.forEach(([a, b]) => { adj[a].out.push(b); adj[b].in.push(a); });
+
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  const CX = 380, CY = 320;
+  const RADII = [86, 138, 200, 246, 284];
+  const AXIS = -42 * Math.PI / 180;
+  const ROUTE_TONE = ['a', 'b', 'c'];
+
+  const state = { mode: 'rings', layer: null, selected: null, hover: null, path: null, query: '', labels: 'hubs', zoom: 1, pan: { x: 0, y: 0 } };
+  const svg = document.getElementById('ksvg');
+  const stage = document.getElementById('kstage');
+  const panel = document.getElementById('kpanel');
+  const tip = document.getElementById('ktip');
+  const coord = document.getElementById('kcoord');
+  const timeEl = document.getElementById('ktime');
+  const nodeEls = {}, trailEls = {}, edgeEls = [], routeEls = [], stepEls = [];
+  const arcPath = (r, a0, a1) => {
+    const x0 = CX + r * Math.cos(a0), y0 = CY + r * Math.sin(a0);
+    const x1 = CX + r * Math.cos(a1), y1 = CY + r * Math.sin(a1);
+    return `M${x0.toFixed(1)},${y0.toFixed(1)} A${r.toFixed(1)},${r.toFixed(1)} 0 0 ${a1 > a0 ? 1 : 0} ${x1.toFixed(1)},${y1.toFixed(1)}`;
+  };
+
+  const mk = (tag, attrs = {}, parent) => {
+    const e = document.createElementNS(SVGNS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  };
+  const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const radiusOf = (n) => Math.max(5, Math.min(14, 4.8 + (n.in + n.out) * 0.45));
+
+  /* ---------- 布局 ---------- */
+  function ringsPositions() {
+    const pos = {};
+    LAYERS.forEach((_, li) => {
+      const list = NODES.filter(n => n.layerIdx === li).sort((a, b) => (b.in + b.out) - (a.in + a.out));
+      const r = RADII[li], step = (Math.PI * 2) / list.length, start = AXIS + step / 2;
+      list.forEach((n, i) => {
+        const a = start + i * step;
+        pos[n.slug] = { x: CX + r * Math.cos(a), y: CY + r * Math.sin(a) };
+        n.ringIdx = i;
+        n.ringCount = list.length;
+      });
+    });
+    return pos;
+  }
+  function forcePositions(seed) {
+    const p = {};
+    NODES.forEach(n => { p[n.slug] = { x: seed[n.slug].x, y: seed[n.slug].y, vx: 0, vy: 0 }; });
+    const REP = 7000, REST = 78, K = 0.022, G = 0.018, MIN = 30;
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    for (let it = 0; it < 600; it++) {
+      for (let i = 0; i < NODES.length; i++) {
+        for (let j = i + 1; j < NODES.length; j++) {
+          const a = p[NODES[i].slug], b = p[NODES[j].slug];
+          const dx = b.x - a.x, dy = b.y - a.y, d2 = dx * dx + dy * dy || 0.01, d = Math.sqrt(d2);
+          let f = REP / d2;
+          if (d < MIN) f += (MIN - d) * 0.6;
+          const fx = (dx / d) * f, fy = (dy / d) * f;
+          a.vx -= fx; a.vy -= fy; b.vx += fx; b.vy += fy;
+        }
+      }
+      EDGES.forEach(([s, t]) => {
+        const a = p[s], b = p[t], dx = b.x - a.x, dy = b.y - a.y, d = Math.sqrt(dx * dx + dy * dy) || 0.01;
+        const f = (d - REST) * K, fx = (dx / d) * f, fy = (dy / d) * f;
+        a.vx += fx; a.vy += fy; b.vx -= fx; b.vy -= fy;
+      });
+      NODES.forEach(n => {
+        const q = p[n.slug];
+        q.vx += (CX - q.x) * G; q.vy += (CY - q.y) * G;
+        q.vx = clamp(q.vx * 0.85, -14, 14); q.vy = clamp(q.vy * 0.85, -14, 14);
+        q.x += q.vx; q.y += q.vy;
+      });
+    }
+    const mx = NODES.reduce((s, n) => s + p[n.slug].x, 0) / NODES.length;
+    const my = NODES.reduce((s, n) => s + p[n.slug].y, 0) / NODES.length;
+    const dists = NODES.map(n => Math.hypot(p[n.slug].x - mx, p[n.slug].y - my)).sort((a, b) => a - b);
+    const ref = dists[Math.floor(dists.length * 0.9)] || 1;
+    const s = 270 / ref;
+    const out = {};
+    NODES.forEach(n => {
+      out[n.slug] = { x: clamp((p[n.slug].x - mx) * s + CX, 28, 732), y: clamp((p[n.slug].y - my) * s + CY, 28, 612) };
+    });
+    return out;
+  }
+  const RINGS = ringsPositions();
+  let FORCE = null;
+
+  /* ---------- 节律系统：环向慢旋 + 径向行波 + 中心脉冲 ----------
+     规律来自三个恒定周期：每层环以固定角速度慢旋（逐层反向），
+     环上节点沿径向做同周期正弦浮动并按序号错相（形成绕环行波），
+     中心每 4.6s 发出一圈扩散脉冲，扫过节点时短暂提亮。 */
+  const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const RING_OMEGA = [0.052, -0.038, 0.029, -0.023, 0.018]; // rad/s，逐层反向
+  const WAVE = { amp: [4, 4.5, 5, 5, 5.5], period: 5.4, loops: 2 };
+  const PING = { period: 4.6, dur: 3.0, max: 340 };
+  const T0 = performance.now();
+  let basePos = RINGS, curPos = RINGS, tickEls = [], pingEl = null, coreEl = null, frameNo = 0;
+  state.motion = !REDUCED;
+
+  function motionPos(n, base, t) {
+    if (state.mode === 'force') {
+      const ph = n.idx * 0.87;
+      return {
+        x: base.x + Math.sin(t * 0.52 + ph) * 5 + Math.sin(t * 0.21 + ph * 1.7) * 3,
+        y: base.y + Math.cos(t * 0.46 + ph * 1.3) * 5 + Math.sin(t * 0.29 + ph) * 3,
+      };
+    }
+    const li = n.layerIdx;
+    const dx = base.x - CX, dy = base.y - CY;
+    const r0 = Math.hypot(dx, dy), a0 = Math.atan2(dy, dx);
+    const a = a0 + RING_OMEGA[li] * t;
+    const wave = Math.sin((t / WAVE.period) * Math.PI * 2 - (n.ringIdx / n.ringCount) * Math.PI * 2 * WAVE.loops + li * 0.9) * WAVE.amp[li];
+    const r = r0 + wave;
+    return { x: CX + r * Math.cos(a), y: CY + r * Math.sin(a) };
+  }
+
+  /* ---------- 形状：形状 = 层 ---------- */
+  function shapeFor(n, r) {
+    const li = n.layerIdx;
+    if (li === 0) return { tag: 'circle', attrs: { r } };
+    if (li === 1) return { tag: 'rect', attrs: { x: -r * 0.88, y: -r * 0.88, width: r * 1.76, height: r * 1.76 } };
+    if (li === 2) return { tag: 'polygon', attrs: { points: `0,${-r * 1.18} ${r * 1.18},0 0,${r * 1.18} ${-r * 1.18},0` } };
+    if (li === 3) return { tag: 'polygon', attrs: { points: `0,${-r * 1.25} ${r * 1.15},${r * 0.95} ${-r * 1.15},${r * 0.95}` } };
+    const pts = [];
+    for (let i = 0; i < 6; i++) { const a = (Math.PI / 3) * i + Math.PI / 6; pts.push(`${(r * 1.12 * Math.cos(a)).toFixed(2)},${(r * 1.12 * Math.sin(a)).toFixed(2)}`); }
+    return { tag: 'polygon', attrs: { points: pts.join(' ') } };
+  }
+  const GLYPH = [
+    '<svg width="10" height="10" viewBox="-5 -5 10 10"><circle r="3.6" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>',
+    '<svg width="10" height="10" viewBox="-5 -5 10 10"><rect x="-3.3" y="-3.3" width="6.6" height="6.6" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>',
+    '<svg width="10" height="10" viewBox="-5 -5 10 10"><polygon points="0,-4.2 4.2,0 0,4.2 -4.2,0" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>',
+    '<svg width="10" height="10" viewBox="-5 -5 10 10"><polygon points="0,-4.2 4,-3.4 -4,-3.4" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>',
+    '<svg width="10" height="10" viewBox="-5 -5 10 10"><polygon points="0,-4.2 3.6,-2.1 3.6,2.1 0,4.2 -3.6,2.1 -3.6,-2.1" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>',
+  ];
+
+  /* ---------- 渲染 ---------- */
+  function render() {
+    svg.innerHTML = '';
+    for (const k in nodeEls) delete nodeEls[k];
+    for (const k in trailEls) delete trailEls[k];
+    edgeEls.length = 0; routeEls.length = 0; stepEls.length = 0;
+
+    const pos = state.mode === 'force' ? (FORCE ||= forcePositions(RINGS)) : RINGS;
+    basePos = pos;
+    curPos = pos;
+    tickEls = [];
+    pingEl = null;
+    coreEl = null;
+    const root = mk('g', { id: 'kviewport' }, svg);
+    const gRing = mk('g', {}, root), gEdge = mk('g', {}, root), gTrail = mk('g', {}, root), gRoute = mk('g', {}, root), gNode = mk('g', {}, root);
+
+    if (state.mode !== 'force') {
+      RADII.forEach((r, i) => {
+        const c = mk('circle', { class: 'kring', cx: CX, cy: CY, r, 'data-layer': i }, gRing);
+        c.dataset.layer = i;
+      });
+      // 刻度环：与该层节点同角速度旋转，像灯箱上的角度刻度盘
+      RADII.forEach((r, i) => {
+        const count = [24, 36, 48, 60, 72][i];
+        const gap = (Math.PI * 2 * (r + 13)) / count;
+        const c = mk('circle', { class: 'kticks', cx: CX, cy: CY, r: r + 13, 'stroke-dasharray': `1 ${(gap - 1).toFixed(2)}` }, gRing);
+        tickEls.push({ el: c, li: i });
+      });
+      mk('line', { class: 'kaxis', x1: CX, y1: CY, x2: CX + 300 * Math.cos(AXIS), y2: CY + 300 * Math.sin(AXIS) }, gRing);
+      RADII.forEach((r, i) => {
+        const x = CX + r * Math.cos(AXIS), y = CY + r * Math.sin(AXIS);
+        mk('text', { class: 'kaxis-tick', x: x + 5, y: y - 5 }, gRing).textContent = String(i + 1).padStart(2, '0');
+      });
+    }
+
+    pingEl = mk('circle', { class: 'kping', cx: CX, cy: CY, r: 0, opacity: 0 }, gRing);
+
+    EDGES.forEach(([a, b]) => {
+      const p = pos[a], q = pos[b];
+      const e = mk('path', { class: 'kedge', d: `M${p.x.toFixed(1)},${p.y.toFixed(1)} L${q.x.toFixed(1)},${q.y.toFixed(1)}` }, gEdge);
+      edgeEls.push({ el: e, a, b });
+    });
+
+    if (state.mode === 'paths') {
+      PATHS.forEach((path, pi) => {
+        const tone = ROUTE_TONE[pi];
+        const pts = path.slugs.map(s => pos[s.slug]);
+        const d = pts.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+        const r = mk('path', { class: `kroute kroute--${tone}`, d }, gRoute);
+        routeEls.push({ el: r, pi });
+        path.slugs.forEach((s, i) => {
+          const p = pos[s.slug];
+          const g = mk('g', { class: `kstep kstep--${tone}`, transform: `translate(${(p.x + 15).toFixed(1)},${(p.y - 15).toFixed(1)})` }, gRoute);
+          mk('circle', { r: 7.5 }, g);
+          mk('text', {}, g).textContent = String(i + 1);
+          stepEls.push({ el: g, pi, slug: s.slug });
+        });
+      });
+    }
+
+    NODES.forEach(n => {
+      const p = pos[n.slug], r = radiusOf(n);
+      const g = mk('g', {
+        class: 'knode' + (n.in >= 8 ? ' is-hub' : ''),
+        transform: `translate(${p.x.toFixed(1)},${p.y.toFixed(1)})`,
+        tabindex: '0', role: 'button',
+        'aria-label': `${n.title}，${n.layer}，入链 ${n.in}，出链 ${n.out}`,
+      }, gNode);
+      mk('circle', { class: 'knode__glow', r: r + 3.5 }, g);
+      if (n.in >= 8) mk('circle', { class: 'knode__pulse', r: r + 2, style: `animation-delay:${(-(n.ringIdx * 0.24)).toFixed(2)}s` }, g);
+      mk('circle', { class: 'knode__halo', r: r + 5 }, g);
+      const sh = shapeFor(n, r);
+      mk(sh.tag, { class: 'knode__shape', ...sh.attrs }, g);
+      const label = mk('text', { class: 'knode__label', x: r + 7, y: 4, 'text-anchor': 'start' }, g);
+      label.textContent = n.title;
+      g.addEventListener('pointerenter', () => { state.hover = n.slug; paint(); showTip(n); });
+      g.addEventListener('pointerleave', () => { if (state.hover === n.slug) { state.hover = null; paint(); hideTip(); } });
+      g.addEventListener('focus', () => { state.hover = n.slug; paint(); });
+      g.addEventListener('blur', () => { if (state.hover === n.slug) { state.hover = null; paint(); } });
+      g.addEventListener('click', (ev) => { ev.stopPropagation(); state.selected = state.selected === n.slug ? null : n.slug; paint(); renderPanel(); });
+      g.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); state.selected = state.selected === n.slug ? null : n.slug; paint(); renderPanel(); }
+      });
+      nodeEls[n.slug] = g;
+      trailEls[n.slug] = mk("path", { class: "ktrail" + (n.in >= 8 ? " is-hub" : "") }, gTrail);
+    });
+
+    placeLabels(pos);
+
+    if (state.mode !== 'force') {
+      coreEl = mk('g', { transform: `translate(${CX},${CY})` }, root);
+      mk('rect', { class: 'kcore-frame', x: -23, y: -23, width: 46, height: 46 }, coreEl);
+      mk('path', { class: 'kcore-corner', d: 'M-23,-15 L-23,-23 L-15,-23' }, coreEl);
+      mk('line', { class: 'kcore-scan', x1: -21, x2: 21, y1: 0, y2: 0 }, coreEl);
+      mk('text', { class: 'kcore-no', y: 4 }, coreEl).textContent = '40';
+      mk('text', { class: 'kcore-en', y: 16 }, coreEl).textContent = 'SLICES';
+    }
+
+    applyView();
+    paint();
+    applyMotion(state.motion ? (performance.now() - T0) / 1000 : 0);
+  }
+
+  /* 标签避让：按度数从高到低放置，冲突者隐藏（悬停 / 锁定时仍显示） */
+  function placeLabels(pos) {
+    const placed = [];
+    NODES.slice().sort((a, b) => (b.in + b.out) - (a.in + a.out)).forEach(n => {
+      const g = nodeEls[n.slug];
+      if (!g) return;
+      const label = g.querySelector('.knode__label');
+      const p = pos[n.slug], r = radiusOf(n), w = n.title.length * 11.6;
+      let right = p.x >= CX;
+      if (right && p.x + r + 7 + w > 748) right = false;
+      if (!right && p.x - r - 7 - w < 12) right = true;
+      label.setAttribute('x', right ? r + 7 : -(r + 7));
+      label.setAttribute('text-anchor', right ? 'start' : 'end');
+      const x0 = right ? p.x + r + 7 : p.x - r - 7 - w;
+      const box = { x0, x1: x0 + w, y0: p.y - 9, y1: p.y + 7 };
+      const hit = placed.some(b => !(box.x1 < b.x0 || box.x0 > b.x1 || box.y1 < b.y0 || box.y0 > b.y1));
+      g.classList.toggle('is-label-hidden', hit);
+      if (!hit) placed.push(box);
+    });
+  }
+
+  /* 每帧：按节律重算节点位置，连线 / 路线 / 刻度环跟随，中心脉冲扫过节点时提亮 */
+  function applyMotion(t) {
+    const live = state.motion;
+    const pos = {};
+    NODES.forEach(n => {
+      const p = live ? motionPos(n, basePos[n.slug], t) : basePos[n.slug];
+      pos[n.slug] = p;
+      const g = nodeEls[n.slug];
+      if (g) g.setAttribute('transform', `translate(${p.x.toFixed(2)},${p.y.toFixed(2)})`);
+    });
+    curPos = pos;
+
+    edgeEls.forEach(({ el, a, b }) => {
+      const p = pos[a], q = pos[b];
+      el.setAttribute('d', `M${p.x.toFixed(1)},${p.y.toFixed(1)} L${q.x.toFixed(1)},${q.y.toFixed(1)}`);
+    });
+    routeEls.forEach(({ el, pi }) => {
+      el.setAttribute('d', PATHS[pi].slugs.map((s, i) => `${i ? 'L' : 'M'}${pos[s.slug].x.toFixed(1)},${pos[s.slug].y.toFixed(1)}`).join(' '));
+    });
+    stepEls.forEach(({ el, slug }) => {
+      const p = pos[slug];
+      el.setAttribute('transform', `translate(${(p.x + 15).toFixed(1)},${(p.y - 15).toFixed(1)})`);
+    });
+    NODES.forEach(n => {
+      const tr = trailEls[n.slug];
+      if (!tr) return;
+      if (state.mode === "force" || !live) { tr.setAttribute("d", ""); return; }
+      const p = pos[n.slug], li = n.layerIdx;
+      const r = Math.hypot(p.x - CX, p.y - CY), a = Math.atan2(p.y - CY, p.x - CX);
+      tr.setAttribute("d", arcPath(r, a, a - Math.sign(RING_OMEGA[li]) * Math.abs(RING_OMEGA[li]) * 3.6));
+    });
+    tickEls.forEach(({ el, li }) => {
+      el.setAttribute('transform', `rotate(${live ? ((RING_OMEGA[li] * t * 180) / Math.PI).toFixed(3) : 0} ${CX} ${CY})`);
+    });
+
+    let waveR = -999;
+    if (pingEl) {
+      const ph = live ? (t % PING.period) / PING.dur : 2;
+      if (ph <= 1) {
+        waveR = ph * PING.max;
+        pingEl.setAttribute('r', waveR.toFixed(1));
+        pingEl.setAttribute('opacity', ((1 - ph) * 0.5).toFixed(3));
+      } else pingEl.setAttribute('opacity', 0);
+      if (coreEl) coreEl.classList.toggle('is-ping', ph < 0.12);
+    }
+    NODES.forEach(n => {
+      const g = nodeEls[n.slug];
+      if (!g) return;
+      const p = pos[n.slug];
+      const d = Math.abs(Math.hypot(p.x - CX, p.y - CY) - waveR);
+      g.style.setProperty('--b', (d < 40 ? 1 - d / 40 : 0).toFixed(3));
+    });
+
+    if (state.hover) positionTip(state.hover);
+    if (++frameNo % 30 === 0) placeLabels(pos);
+  }
+
+  function tick(now) {
+    const t = (now - T0) / 1000;
+    applyMotion(t);
+    if (timeEl) {
+      const s = Math.floor(t);
+      timeEl.innerHTML = `T+<b>${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}.${Math.floor((t % 1) * 10)}</b>`;
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function applyView() {
+    const vp = svg.querySelector('#kviewport');
+    if (!vp) return;
+    const { zoom, pan } = state;
+    vp.setAttribute('transform', `translate(${CX + pan.x},${CY + pan.y}) scale(${zoom}) translate(${-CX},${-CY})`);
+    coord.textContent = `X ${String(Math.round(pan.x)).padStart(4, '0')} · Y ${String(Math.round(pan.y)).padStart(4, '0')} · Z ${zoom.toFixed(2)}`;
+  }
+
+  /* ---------- 高亮 / 降噪 ---------- */
+  function matches(n) {
+    if (!state.query) return true;
+    const q = state.query.toLowerCase();
+    return n.title.toLowerCase().includes(q) || n.description.toLowerCase().includes(q) || n.layer.toLowerCase().includes(q) || n.slug.toLowerCase().includes(q);
+  }
+  function paint() {
+    const focus = state.selected || state.hover;
+    const pathSlugs = state.mode === 'paths' && state.path !== null ? new Set(PATHS[state.path].slugs.map(s => s.slug)) : null;
+    const anyQuery = !!state.query;
+
+    NODES.forEach(n => {
+      const g = nodeEls[n.slug];
+      if (!g) return;
+      let dim = false, neighbor = false, focusOn = false;
+      if (state.layer !== null && n.layerIdx !== state.layer) dim = true;
+      if (anyQuery && !matches(n)) dim = true;
+      if (pathSlugs) { dim = dim || !pathSlugs.has(n.slug); }
+      else if (focus) {
+        focusOn = n.slug === focus;
+        neighbor = !focusOn && (adj[focus].out.includes(n.slug) || adj[focus].in.includes(n.slug));
+        if (!focusOn && !neighbor) dim = true;
+      }
+      g.classList.toggle('is-dim', dim);
+      if (trailEls[n.slug]) trailEls[n.slug].classList.toggle('is-dim', dim);
+      g.classList.toggle('is-focus', focusOn);
+      g.classList.toggle('is-neighbor', neighbor && !dim);
+      g.classList.toggle('is-match', anyQuery && matches(n));
+    });
+
+    edgeEls.forEach(({ el, a, b }) => {
+      let cls = 'kedge';
+      if (pathSlugs) { if (!(pathSlugs.has(a) && pathSlugs.has(b))) cls += ' is-dim'; }
+      else if (focus) {
+        if (a === focus) cls += ' is-out';
+        else if (b === focus) cls += ' is-in';
+        else cls += ' is-dim';
+      } else if (state.layer !== null) {
+        if (bySlug[a].layerIdx !== state.layer || bySlug[b].layerIdx !== state.layer) cls += ' is-dim';
+      } else if (anyQuery) {
+        if (!matches(bySlug[a]) && !matches(bySlug[b])) cls += ' is-dim';
+      }
+      el.setAttribute('class', cls);
+    });
+
+    routeEls.forEach(({ el, pi }) => el.classList.toggle('is-dim', state.path !== null && state.path !== pi));
+    stepEls.forEach(({ el, pi }) => el.classList.toggle('is-dim', state.path !== null && state.path !== pi));
+
+    svg.querySelectorAll('.kring').forEach(c => c.classList.toggle('is-on', state.layer !== null && Number(c.dataset.layer) === state.layer));
+    svg.classList.toggle('show-all', state.labels === 'all');
+    svg.classList.toggle('show-hubs', state.labels === 'hubs');
+  }
+
+  function positionTip(slug) {
+    const p = curPos[slug];
+    if (!p) return;
+    const rect = stage.getBoundingClientRect();
+    const s = Math.min(rect.width / 760, rect.height / 640);
+    const ox = (rect.width - 760 * s) / 2, oy = (rect.height - 640 * s) / 2;
+    const { zoom, pan } = state;
+    const vx = (p.x - CX) * zoom + CX + pan.x, vy = (p.y - CY) * zoom + CY + pan.y;
+    tip.style.left = `${ox + vx * s}px`;
+    tip.style.top = `${oy + vy * s}px`;
+  }
+  function showTip(n) {
+    tip.innerHTML = `<b>${esc(n.title)}</b><span>${esc(n.layer)} · 入链 ${n.in} · 出链 ${n.out}</span>`;
+    positionTip(n.slug);
+    tip.classList.add('is-on');
+  }
+  function hideTip() { tip.classList.remove('is-on'); }
+
+  /* ---------- 检查所见面板 ---------- */
+  function linkRow(slug, dir) {
+    const n = bySlug[slug];
+    return `<button type="button" class="klink" data-slug="${slug}"><i>${dir}</i><b>${esc(n.title)}</b><em>${esc(n.layer.replace('层', ''))}</em></button>`;
+  }
+  function renderPanel() {
+    const q = state.query.trim();
+    if (state.mode === 'paths' && state.path !== null) {
+      const path = PATHS[state.path];
+      panel.innerHTML = `
+        <div class="kpanel__eyebrow">路径所见 / ROUTE ${String(state.path + 1).padStart(2, '0')}</div>
+        <h3 class="kpanel__title">${esc(path.title)}</h3>
+        <p class="kpanel__desc">${esc(path.description)}</p>
+        <div class="kpanel__meta"><span class="kstamp">${esc(path.en)}</span><span class="kstamp kstamp--red">${path.slugs.length} 站</span></div>
+        <div class="kpanel__sub">站序 / STOPS</div>
+        <div class="kpanel__links">${path.slugs.map((s, i) => `<button type="button" class="klink" data-slug="${s.slug}"><i>${String(i + 1).padStart(2, '0')}</i><b>${esc(bySlug[s.slug].title)}</b><em>${esc(s.note)}</em></button>`).join('')}</div>
+        <div class="kpanel__cta"><button type="button" class="kbtn kbtn--primary" data-open="${path.slugs[0].slug}">调阅第一站 →</button></div>
+        <div class="kpanel__foot">路线在图谱中以朱砂 / 玉 / 琥珀三色区分；点击站序可定位该切片。</div>`;
+    } else if (state.selected) {
+      const n = bySlug[state.selected];
+      const outs = adj[n.slug].out.slice().sort((a, b) => bySlug[b].in - bySlug[a].in);
+      const ins = adj[n.slug].in.slice().sort((a, b) => bySlug[b].in - bySlug[a].in);
+      panel.innerHTML = `
+        <div class="kpanel__eyebrow">检查所见 / FINDING</div>
+        <h3 class="kpanel__title">${esc(n.title)}</h3>
+        <p class="kpanel__desc">${esc(n.description)}</p>
+        <div class="kpanel__meta"><span class="kstamp kstamp--red">${esc(n.layer)}</span>${n.in >= 8 ? '<span class="kstamp">枢纽 HUB</span>' : ''}</div>
+        <div class="kpanel__metrics">
+          <div class="kpanel__metric"><b>${n.in}</b><span>入链 · 被引用</span></div>
+          <div class="kpanel__metric"><b>${n.out}</b><span>出链 · 引用</span></div>
+          <div class="kpanel__metric"><b>${n.in + n.out}</b><span>度 · DEGREE</span></div>
+        </div>
+        ${outs.length ? `<div class="kpanel__sub">引用了 → ${outs.length}</div><div class="kpanel__links">${outs.map(s => linkRow(s, '→')).join('')}</div>` : ''}
+        ${ins.length ? `<div class="kpanel__sub">← 被引用 ${ins.length}</div><div class="kpanel__links">${ins.map(s => linkRow(s, '←')).join('')}</div>` : ''}
+        <div class="kpanel__cta"><button type="button" class="kbtn kbtn--primary" data-open="${n.slug}">调阅原文 →</button><button type="button" class="kbtn" data-clear="1">取消锁定</button></div>
+        <div class="kpanel__foot">slug · ${esc(n.slug)}<br>点击关联切片可在图谱中跳转。</div>`;
+    } else if (q && !NODES.some(matches)) {
+      panel.innerHTML = `
+        <div class="kpanel__eyebrow">检查所见 / FINDING</div>
+        <h3 class="kpanel__title">未见匹配切片</h3>
+        <div class="kpanel__empty">「${esc(q)}」在 40 篇中没有命中。可试试：RAG、记忆、评测、幻觉、FDE。</div>
+        <div class="kpanel__cta"><button type="button" class="kbtn" data-clearq="1">清除检索</button></div>`;
+    } else {
+      const hubs = NODES.slice().sort((a, b) => b.in - a.in).slice(0, 5);
+      panel.innerHTML = `
+        <div class="kpanel__eyebrow">检查所见 / FINDINGS</div>
+        <h3 class="kpanel__title">40 篇知识，162 条互链</h3>
+        <p class="kpanel__desc">每个节点是一篇文档，连线来自正文里的相对链接。点选任一切片即可调阅它的关联与原文。</p>
+        <div class="kpanel__sub">枢纽 TOP 5 · 按入链</div>
+        <div class="kpanel__links">${hubs.map((n, i) => `<button type="button" class="klink" data-slug="${n.slug}"><i>${String(i + 1).padStart(2, '0')}</i><b>${esc(n.title)}</b><em>入链 ${n.in}</em></button>`).join('')}</div>
+        <div class="kpanel__cta"><button type="button" class="kbtn" data-mode="force">看真实关系网 →</button></div>
+        <div class="kpanel__foot">悬停预览 · 点击锁定 · 滚轮缩放 · 拖拽平移 · Tab / Enter 可键盘操作</div>`;
+    }
+  }
+
+  panel.addEventListener('click', (ev) => {
+    const t = ev.target.closest('button');
+    if (!t) return;
+    if (t.dataset.slug) { state.selected = t.dataset.slug; paint(); renderPanel(); }
+    else if (t.dataset.open) { alert(`设计稿：实际接入站内路由 /wiki/${t.dataset.open}`); }
+    else if (t.dataset.clear) { state.selected = null; paint(); renderPanel(); }
+    else if (t.dataset.clearq) { state.query = ''; document.getElementById('kq').value = ''; paint(); renderPanel(); }
+    else if (t.dataset.mode) { setMode(t.dataset.mode); }
+  });
+
+  /* ---------- 图例 / 路径卡 / 索引 ---------- */
+  const chips = document.getElementById('kchips');
+  LAYERS.forEach((layer, i) => {
+    const count = NODES.filter(n => n.layerIdx === i).length;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'kchip';
+    b.setAttribute('aria-pressed', 'false');
+    b.innerHTML = `${GLYPH[i]}<span>${String(i + 1).padStart(2, '0')}</span>${esc(layer)}<em>${count}</em>`;
+    b.addEventListener('click', () => {
+      state.layer = state.layer === i ? null : i;
+      chips.querySelectorAll('.kchip').forEach((c, ci) => c.setAttribute('aria-pressed', String(state.layer === ci)));
+      paint();
+    });
+    chips.appendChild(b);
+  });
+
+  const pathGrid = document.getElementById('kpathGrid');
+  PATHS.forEach((path, pi) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = `kpath kpath--${ROUTE_TONE[pi]}`;
+    b.setAttribute('aria-pressed', 'false');
+    b.innerHTML = `
+      <span class="kpath__no"><i></i>ROUTE ${String(pi + 1).padStart(2, '0')} · ${esc(path.en)}</span>
+      <span class="kpath__title">${esc(path.title)}</span>
+      <span class="kpath__desc">${esc(path.description)}</span>
+      <span class="kpath__steps">${path.slugs.map((s, i) => `<span>${i + 1} ${esc(bySlug[s.slug].title)}</span>`).join('')}</span>
+      <span class="kpath__cta">在图谱中点亮 →</span>`;
+    b.addEventListener('click', () => {
+      const same = state.mode === 'paths' && state.path === pi;
+      state.path = same ? null : pi;
+      setMode('paths', true);
+      document.getElementById('kgraph').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    pathGrid.appendChild(b);
+  });
+
+  const index = document.getElementById('kindex');
+  LAYERS.forEach((layer, li) => {
+    const docs = NODES.filter(n => n.layerIdx === li);
+    const sec = document.createElement('section');
+    sec.className = 'wiki-layer';
+    sec.innerHTML = `
+      <div class="wiki-layer__head">
+        <span class="slice-mark slice-mark--sm slice-mark--ghost" aria-hidden="true"><span class="slice-mark__label">${String(li + 1).padStart(2, '0')}</span></span>
+        <h2 class="wiki-layer__title">${esc(layer)}</h2>
+        <span class="wiki-layer__count">${docs.length} 篇</span>
+        <span class="section-mark__rule" aria-hidden="true"></span>
+        <button type="button" class="wiki-layer__jump" data-layer="${li}">在图谱中查看 →</button>
+      </div>
+      <div>${docs.map((d, i) => `<div class="wiki-row"><span class="wiki-row__no">${String(i + 1).padStart(2, '0')}</span><div><h3 class="wiki-row__title">${esc(d.title)}</h3><p class="wiki-row__desc">${esc(d.description)}</p></div></div>`).join('')}</div>`;
+    index.appendChild(sec);
+  });
+  index.addEventListener('click', (ev) => {
+    const t = ev.target.closest('.wiki-layer__jump');
+    if (!t) return;
+    const li = Number(t.dataset.layer);
+    state.layer = li;
+    chips.querySelectorAll('.kchip').forEach((c, ci) => c.setAttribute('aria-pressed', String(ci === li)));
+    paint();
+    document.getElementById('kgraph').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  /* ---------- 顶栏控件 ---------- */
+  function setMode(mode, keepPath) {
+    state.mode = mode;
+    if (mode !== 'paths' && !keepPath) state.path = null;
+    if (mode === 'paths' && state.path === null) state.path = null;
+    document.querySelectorAll('.kgraph__tabs button').forEach(b => {
+      const on = b.dataset.mode === mode;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-selected', String(on));
+    });
+    pathGrid.querySelectorAll('.kpath').forEach((b, i) => b.setAttribute('aria-pressed', String(mode === 'paths' && state.path === i)));
+    render();
+    renderPanel();
+  }
+  document.querySelectorAll('.kgraph__tabs button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+
+  const q = document.getElementById('kq');
+  q.addEventListener('input', () => { state.query = q.value.trim(); paint(); renderPanel(); });
+  q.addEventListener('keydown', (ev) => {
+    if (ev.key !== 'Enter' || !state.query) return;
+    const hit = NODES.find(matches);
+    if (hit) { state.selected = hit.slug; paint(); renderPanel(); }
+  });
+
+  const labelsBtn = document.getElementById('kLabels');
+  labelsBtn.addEventListener('click', () => {
+    state.labels = state.labels === 'hubs' ? 'all' : 'hubs';
+    labelsBtn.textContent = state.labels === 'hubs' ? '标签 · 枢纽' : '标签 · 全部';
+    labelsBtn.setAttribute('aria-pressed', String(state.labels === 'all'));
+    paint();
+  });
+
+  const motionBtn = document.getElementById('kMotion');
+  const syncMotionBtn = () => {
+    motionBtn.textContent = state.motion ? '节律 · 开' : '节律 · 关';
+    motionBtn.setAttribute('aria-pressed', String(state.motion));
+  };
+  motionBtn.addEventListener('click', () => {
+    state.motion = !state.motion;
+    syncMotionBtn();
+    applyMotion(state.motion ? (performance.now() - T0) / 1000 : 0);
+  });
+  syncMotionBtn();
+
+  document.getElementById('kReset').addEventListener('click', () => {
+    state.layer = null; state.selected = null; state.hover = null; state.path = null; state.query = '';
+    state.zoom = 1; state.pan = { x: 0, y: 0 };
+    q.value = '';
+    chips.querySelectorAll('.kchip').forEach(c => c.setAttribute('aria-pressed', 'false'));
+    pathGrid.querySelectorAll('.kpath').forEach(b => b.setAttribute('aria-pressed', 'false'));
+    setMode('rings');
+  });
+
+  /* ---------- 缩放 / 平移 ---------- */
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  stage.addEventListener('wheel', (ev) => {
+    ev.preventDefault();
+    state.zoom = clamp(state.zoom * (ev.deltaY < 0 ? 1.12 : 0.9), 0.6, 3.2);
+    applyView();
+  }, { passive: false });
+  let drag = null;
+  stage.addEventListener('pointerdown', (ev) => {
+    if (ev.target.closest('.knode') || ev.target.closest('button')) return;
+    drag = { x: ev.clientX, y: ev.clientY, px: state.pan.x, py: state.pan.y };
+    stage.classList.add('is-dragging');
+    stage.setPointerCapture(ev.pointerId);
+  });
+  stage.addEventListener('pointermove', (ev) => {
+    const rect = stage.getBoundingClientRect();
+    const s = Math.min(rect.width / 760, rect.height / 640);
+    if (drag) {
+      state.pan.x = drag.px + (ev.clientX - drag.x) / s;
+      state.pan.y = drag.py + (ev.clientY - drag.y) / s;
+      applyView();
+    }
+  });
+  const endDrag = () => { drag = null; stage.classList.remove('is-dragging'); };
+  stage.addEventListener('pointerup', endDrag);
+  stage.addEventListener('pointercancel', endDrag);
+  document.getElementById('kZoomIn').addEventListener('click', () => { state.zoom = clamp(state.zoom * 1.18, 0.6, 3.2); applyView(); });
+  document.getElementById('kZoomOut').addEventListener('click', () => { state.zoom = clamp(state.zoom / 1.18, 0.6, 3.2); applyView(); });
+  document.getElementById('kZoomFit').addEventListener('click', () => { state.zoom = 1; state.pan = { x: 0, y: 0 }; applyView(); });
+
+  svg.addEventListener('click', (ev) => { if (!ev.target.closest('.knode') && state.selected) { state.selected = null; paint(); renderPanel(); } });
+
+  /* ---------- 夜阅预览 ---------- */
+  const modeBtn = document.getElementById('modeToggle');
+  modeBtn.addEventListener('click', () => {
+    const dark = document.documentElement.dataset.mode === 'dark';
+    document.documentElement.dataset.mode = dark ? 'light' : 'dark';
+    modeBtn.setAttribute('aria-pressed', String(!dark));
+    modeBtn.textContent = dark ? '夜阅' : '日阅';
+  });
+
+  render();
+  renderPanel();
+  if (!REDUCED) requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

@@ -23,6 +23,7 @@ export default function WikiDetail() {
     title: doc ? doc.title : '文档不存在',
     description: doc?.description,
     type: 'article',
+    noindex: !doc,
     jsonLd: doc
       ? {
           '@context': 'https://schema.org',
@@ -105,7 +106,7 @@ export default function WikiDetail() {
         <div className="article-head__eyebrow">
           <SliceMark label="WIKI" size="sm" />
           <span>{doc?.layer}</span>
-          <span>30 篇 / 四层</span>
+          <span>40 篇 / 五层</span>
         </div>
         <h1 className="article-head__title">{doc?.title}</h1>
         <p className="article-head__lead">{doc?.description}</p>

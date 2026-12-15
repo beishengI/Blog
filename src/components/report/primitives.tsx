@@ -91,6 +91,16 @@ export function SectionMark({
   );
 }
 
+/** 页边手写批注：读片报告里的「作者在场」层，只用在真正想多说一句的地方。 */
+export function AuthorNote({ children }: { children: ReactNode }) {
+  return (
+    <p className="author-note">
+      <span className="author-note__by">北省批注</span>
+      <span className="author-note__text">{children}</span>
+    </p>
+  );
+}
+
 export function Metric({
   value,
   unit,

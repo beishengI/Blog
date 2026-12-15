@@ -49,6 +49,10 @@ export function ConfigProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.setAttribute('data-mode', effectiveMode);
     document.documentElement.style.colorScheme = effectiveMode;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute(
+      'content',
+      effectiveMode === 'dark' ? '#12100d' : '#f3ebdd'
+    );
   }, [effectiveMode]);
 
   const setMode = (next: ThemeMode) => {

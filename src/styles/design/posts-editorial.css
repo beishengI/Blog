@@ -489,6 +489,7 @@
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   grid-template-rows: repeat(9, minmax(var(--jp-row), auto));
+  grid-auto-rows: minmax(var(--jp-row), auto);
   gap: var(--jp-gap);
   align-items: stretch;
 }
@@ -510,6 +511,98 @@
 .jp-tile--e { grid-column: 9 / span 4; grid-row: 6 / span 4; z-index: 2; }
 .jp-tile--f { grid-column: 1 / span 6; grid-row: 8 / span 2; z-index: 4; margin-top: -18px; transform: rotate(-1.1deg); }
 .jp-tile--g { grid-column: 7 / span 2; grid-row: 8 / span 2; z-index: 2; }
+
+/* ---------- H 追加位 · 新入册 ---------- */
+/* 新增文章不必再开槽位：tone = 'list' 的文章共用这一张横向卡（行数由内容决定）。 */
+.jp-tile--h { grid-column: 1 / -1; grid-row: 10 / span 2; z-index: 2; }
+
+.jp-extra {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: clamp(12px, 1.4vw, 18px) clamp(13px, 1.6vw, 22px) clamp(8px, 1vw, 12px);
+  background: var(--paper-2);
+  border: 1px solid var(--line-strong);
+  border-top: 2px solid var(--ink);
+}
+
+.jp-extra__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+}
+
+.jp-extra__count {
+  margin-left: auto;
+  font-size: 8.5px;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+
+.jp-extra__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 0 clamp(16px, 2vw, 30px);
+}
+
+.jp-extra__item {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 2px 10px;
+  align-content: start;
+  padding: 12px 0 11px;
+  border-bottom: 1px dashed var(--line);
+  transition: background 0.18s var(--ease);
+}
+
+.jp-extra__item:hover { background: color-mix(in srgb, var(--paper) 55%, transparent); }
+.jp-extra__item:hover .jp-extra__title { color: var(--red); }
+
+.jp-extra__num {
+  grid-row: 1 / span 3;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  color: var(--red);
+}
+
+.jp-extra__body { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.jp-extra__eyebrow { font-size: 8.5px; color: var(--muted); }
+
+.jp-extra__title {
+  font-family: var(--ed-display);
+  font-weight: 900;
+  font-size: clamp(15px, 1.35vw, 19px);
+  line-height: 1.34;
+  letter-spacing: -0.01em;
+}
+
+.jp-extra__excerpt {
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.jp-extra__hand {
+  align-self: flex-start;
+  font-size: 14px;
+  color: var(--red);
+  transform: rotate(-0.7deg);
+}
+
+.jp-extra__meta {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 8.5px;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
 
 .jp-tile > a { height: 100%; }
 
@@ -1570,6 +1663,7 @@
   .jp-bento__grid {
     grid-template-columns: repeat(6, minmax(0, 1fr));
     grid-template-rows: repeat(17, minmax(var(--jp-row), auto));
+    grid-auto-rows: minmax(var(--jp-row), auto);
   }
   .jp-tile--a { grid-column: 1 / span 6; grid-row: 1 / span 5; }
   .jp-tile--b { grid-column: 1 / span 2; grid-row: 6 / span 5; }
@@ -1581,6 +1675,8 @@
   .jp-tile--e { grid-column: 1 / span 6; grid-row: 14 / span 3; }
   .jp-tile--f { grid-column: 1 / span 4; grid-row: 17 / span 2; margin-top: 0; }
   .jp-tile--g { grid-column: 5 / span 2; grid-row: 17 / span 2; }
+  .jp-tile--h { grid-column: 1 / -1; grid-row: 19 / span 2; }
+  .jp-extra__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
   .jp-cover .jp-dodge__title { font-size: clamp(38px, 5.4vw, 58px); }
   .jp-cover__evidence { min-height: 150px; }
@@ -1680,6 +1776,12 @@
   .jp-tile--e { order: 8; }
   .jp-tile--f { order: 9; margin-top: 0 !important; transform: none !important; }
   .jp-tile--g { order: 10; }
+  .jp-tile--h { order: 11; }
+
+  .jp-extra { padding: 13px 13px 9px; }
+  .jp-extra__list { grid-template-columns: 1fr; }
+  .jp-extra__count { margin-left: 0; }
+  .jp-extra__excerpt { -webkit-line-clamp: 3; }
 
   .jp-cover__link { padding: 14px; }
   .jp-cover .jp-dodge__title { font-size: clamp(30px, 8.6vw, 42px); }

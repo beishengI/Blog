@@ -1,4 +1,3 @@
-import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useConfig } from '../context/ConfigContext';
 import { usePosts } from '../context/PostsContext';
@@ -14,9 +13,13 @@ import {
 import { resumeEducation, resumeFacts } from '../data/resume';
 import { projectWorks, workLayerLabels, workStatusLabels, type Work } from '../data/works';
 import { publicPhone } from '../data/site';
-import { Metric, Reveal, SectionMark, Seal, SliceMark, Stamp, StatusStamp, Tag, TagRow } from '../components/report/primitives';
+import { AuthorNote, Metric, Reveal, SectionMark, Seal, SliceMark, Stamp, StatusStamp, Tag, TagRow } from '../components/report/primitives';
+import TimelineOrg from '../components/report/TimelineOrg';
 import PipelineTrace from '../components/PipelineTrace';
 import { asset } from './parts';
+import DataPlate from '../components/report/DataPlate';
+import CaseDeck from './CaseDeck';
+import ReaderSlip from '../components/report/ReaderSlip';
 
 function ProjectThumb({ work }: { work: Work }) {
   const image = work.evidence.find(item => item.src && !item.src.endsWith('.svg'));
@@ -28,10 +31,8 @@ function ProjectThumb({ work }: { work: Work }) {
     );
   }
   return (
-    <div className="project-row__thumb project-row__thumb--empty" aria-hidden="true">
-      <span>{work.no}</span>
-      <b>{work.shortTitle ?? work.title}</b>
-      <small>{workLayerLabels[work.layer]}</small>
+    <div className="project-row__thumb project-row__thumb--data">
+      <DataPlate work={work} variant="compact" />
     </div>
   );
 }
@@ -75,11 +76,11 @@ const TICKER = [
   'P-01 合同预审 · 判定 100%',
   'P-02 Lite-Mamba · 参数 −83.9%',
   'P-03 Qwen3 · TTFT 412ms',
-  'P-04 MES · 14 类追溯节点',
+  'P-04 重庆超力 MES · 65 张 mes_* 表',
   'P-05 出租车 · 92 表零丢失',
   'P-06 UnionPlore · 4C 国三',
   'P-07 SCP · 66 测试全绿',
-  '30 篇 Agent 知识 · 四层互链',
+  `${wikiDocs.length} 篇 Agent 知识 · 五层互链`,
 ];
 
 export function EvidenceTicker() {
@@ -102,6 +103,7 @@ export function EvidenceBand() {
   return (
     <section className="home-section" id="evidence" aria-labelledby="evidence-title">
       <SectionMark no="01" title="证据带" en="EVIDENCE" id="evidence-title" aside="每个数字都有出处" />
+      <AuthorNote>先摆数字，再讲故事——每个数都要能回查。</AuthorNote>
       <div className="evidence-band">
         {evidenceBand.map(item => (
           <Link key={item.label} to={item.href ?? '/resume'} className="evidence-band__item">
@@ -118,62 +120,15 @@ export function EvidenceBand() {
   );
 }
 
-/** Horizontal contact sheet: all seven projects as film plates. */
-function PlateStrip() {
-  const trackRef = useRef<HTMLDivElement>(null);
-  const [progress, setProgress] = useState(0);
-
-  const onScroll = () => {
-    const el = trackRef.current;
-    if (!el) return;
-    const max = el.scrollWidth - el.clientWidth;
-    setProgress(max > 0 ? Math.min(100, Math.max(0, (el.scrollLeft / max) * 100)) : 100);
-  };
-
-  return (
-    <div className="plate-strip">
-      <div className="plate-strip__head">
-        <span className="mono-label">PLATE INDEX / 接触印样</span>
-        <span className="mono-label">横向拖动 · {projectWorks.length} 张底片</span>
-      </div>
-      <div className="plate-strip__viewport" ref={trackRef} onScroll={onScroll} tabIndex={0} aria-label="七项作品横向索引">
-        {projectWorks.map(work => {
-          const image = work.evidence.find(item => item.src && !item.src.endsWith('.svg'));
-          return (
-            <Link className="plate-card" to={`/work/${work.slug}`} key={work.slug}>
-              <div className="plate-card__frame">
-                {image?.src ? (
-                  <img src={asset(image.src)} alt={image.caption ?? `${work.title} 证据图`} loading="lazy" decoding="async" />
-                ) : (
-                  <div className="plate-card__empty" aria-hidden="true">
-                    <span>{work.no}</span>
-                    <b>{work.shortTitle ?? work.title}</b>
-                  </div>
-                )}
-                <span className="plate-card__no">{work.no}</span>
-                <span className="plate-card__status">{workStatusLabels[work.status]}</span>
-              </div>
-              <div className="plate-card__body">
-                <b>{work.shortTitle ?? work.title}</b>
-                <span>{work.metrics[0]?.value} · {work.metrics[0]?.label}</span>
-              </div>
-            </Link>
-          );
-        })}
-      </div>
-      <div className="plate-strip__bar" aria-hidden="true"><span style={{ width: `${progress}%` }} /></div>
-    </div>
-  );
-}
-
 export function SelectedWorks() {
   return (
     <section className="home-section" id="studies" aria-labelledby="studies-title">
       <SectionMark no="03" title="检查所见" en="STUDIES" id="studies-title" aside="7 项作品 · 5 个章节" />
+      <AuthorNote>没做的那一行，也写在卷宗里。</AuthorNote>
       <p className="section-lede">
-        按能力链路展开：<strong>感知 → 理解 → 决策 → 执行 → 交付</strong>。
+        按卷宗编号逐件调阅：<strong>七件作品，七次把问题做到交付。</strong>
       </p>
-      <PlateStrip />
+      <CaseDeck />
       <div className="section-foot">
         <Link to="/work" className="btn btn--ghost">查看全部项目（含本站） <span className="btn__arrow">→</span></Link>
       </div>
@@ -218,18 +173,19 @@ export function Positioning() {
           </p>
           <p>
             7 个项目分布在算法训练、推理服务、Agent / 规则、企业系统与旧系统迁移。
-            我能把一段模型代码送进 API，也能把一套企业系统迁到新架构；
-            更重要的是，我知道每一步该拿什么数字证明自己做对了。
+            我能把一段模型代码送进 API，也能把一套企业系统迁到新架构；现在在医院里，把需求谈成字段与流程。
+            每一步该拿什么数字证明做对了，我也清楚。
           </p>
           <div className="positioning__tags">
             <Tag>算法 × 工程</Tag>
             <Tag>规则 × Agent</Tag>
             <Tag>模型 × 产线</Tag>
+            <Tag>需求 × 产品</Tag>
             <Tag>证据 × 取舍</Tag>
           </div>
           <div className="positioning__note">
             <span className="mono-label">判断原则</span>
-            <p>先算账再优化 · 判定与解释分离 · 低置信度转人工 · 写下未做之事 · 交付可回滚</p>
+            <p>先算账再优化 · 判定与解释分离 · 先问谁签字 · 低置信度转人工 · 写下未做之事 · 交付可回滚</p>
           </div>
         </div>
         <PipelineTrace>
@@ -263,6 +219,7 @@ export function CapabilityMap() {
   return (
     <section className="home-section" id="protocols" aria-labelledby="protocols-title">
       <SectionMark no="04" title="扫描协议" en="PROTOCOLS" id="protocols-title" aside="能力由项目事实支撑" />
+      <AuthorNote>能力不是形容词，是项目里踩过的坑。</AuthorNote>
       <p className="section-lede">
         每一项能力，都来自下面这些项目。
       </p>
@@ -305,7 +262,7 @@ export function Experience() {
                 <div className="timeline__when">{item.period}</div>
                 <div>
                   <h3 className="timeline__title">{item.title}</h3>
-                  <div className="timeline__org">{item.org}</div>
+                  <TimelineOrg item={item} />
                   <p className="timeline__body">{item.body}</p>
                   {item.tags && <TagRow items={item.tags} />}
                 </div>
@@ -356,6 +313,7 @@ export function WritingIndex() {
   return (
     <section className="home-section" id="literature" aria-labelledby="literature-title">
       <SectionMark no="06" title="文献索引" en="LITERATURE" id="literature-title" aside="文章 / 学习轨迹 / 知识库" />
+      <AuthorNote>卡住我的问题，最后都写成了文档。</AuthorNote>
       <p className="section-lede">
         每篇文章都从一个具体问题开始，最后落到项目里的做法。
       </p>
@@ -409,7 +367,7 @@ export function WritingIndex() {
               </Link>
             ))}
           </div>
-          <div className="knowledge-map" aria-label="知识库四层结构">
+          <div className="knowledge-map" aria-label="知识库五层结构">
             {layerCounts.map(layer => (
               <Link key={layer.layer} to="/wiki" className="knowledge-map__row">
                 <span>{layer.layer}</span>
@@ -422,7 +380,7 @@ export function WritingIndex() {
           </div>
           <div className="section-foot" style={{ justifyContent: 'flex-start' }}>
             <Link to="/posts" className="btn btn--ghost">全部文章</Link>
-            <Link to="/wiki" className="btn btn--ghost">知识库 30 篇</Link>
+            <Link to="/wiki" className="btn btn--ghost">知识库 {wikiDocs.length} 篇</Link>
           </div>
         </div>
       </div>
@@ -440,6 +398,7 @@ export function Contact() {
   return (
     <section className="home-section contact-section" id="contact" aria-labelledby="contact-title">
       <SectionMark no="07" title="报告签发" en="SIGN-OFF" id="contact-title" aside="可实习 · 2027 届" />
+      <AuthorNote>读到这里，不用客气，直接来聊。</AuthorNote>
       <div className="contact-layout">
         <div>
           <p className="contact-quote">
@@ -482,7 +441,15 @@ export function Contact() {
           <div className="contact-block">
             <h3>微信 / WECHAT</h3>
             {wechatQr ? (
-              <img className="contact-qr" src={wechatQr} alt="微信二维码" width={110} height={110} />
+              <img
+                className="contact-qr"
+                src={wechatQr}
+                alt="微信二维码"
+                width={110}
+                height={110}
+                loading="lazy"
+                decoding="async"
+              />
             ) : (
               <div className="contact-wechat">
                 <span>微信二维码</span>
@@ -505,6 +472,7 @@ export function Contact() {
           </div>
         </div>
       </div>
+      <ReaderSlip />
     </section>
   );
 }

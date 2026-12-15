@@ -1,3 +1,4 @@
+import '../styles/design/posts-editorial.css';
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { usePosts } from '../context/PostsContext';
@@ -91,7 +92,8 @@ export default function ArticleList() {
       '《读片》VOL.07 文章聚合页：' +
       (hasFilters
         ? '当前筛选结果 ' + list.length + ' 篇。'
-        : '七篇文章按故事重量排版，不按日期。') +
+        : allPosts.length + ' 篇文章，拼贴 ' + editorialPosts.length + ' 篇按故事重量排版' +
+          (extraPosts.length > 0 ? '，增补 ' + extraPosts.length + ' 篇' : '') + '。') +
       '问题日志、项目复盘与技术笔记。',
     keywords: ['读片', '文章目录', '张栋栋', '北省'].concat(categories.map(item => item.name)),
     type: 'website',

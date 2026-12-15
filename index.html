@@ -3,37 +3,62 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>张栋栋 · 全栈开发 / AI 应用</title>
+    <title>张栋栋 · FDE / 全栈开发</title>
     <meta
       name="description"
-      content="张栋栋，智能医学工程 2027 届，全栈开发 / AI 应用。医学影像分割、32B 模型服务化、合同预审智能体、MES 与低代码迁移——7 项作品，每个数字都有来源。"
+      content="张栋栋，智能医学工程 2027 届，FDE / 全栈开发工程师。三条已上线医疗 AI 产品线的需求调研与交付、医学影像分割、32B 模型服务化、合同预审智能体、重庆超力追溯 MES——7 项作品，每个数字都有来源。"
     />
-    <meta name="theme-color" content="#12100d" />
+    <meta name="theme-color" content="#f3ebdd" />
     <meta name="color-scheme" content="light dark" />
+    <script>
+      /* 在 CSS/React 之前先落主题与移动端 LCP 海报预载：避免深色用户闪白，也避免 JS 启动后才请求海报。 */
+      (function () {
+        try {
+          var root = document.documentElement;
+          var saved = localStorage.getItem('bs-mode');
+          var dark = saved === 'dark' || (saved !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          root.dataset.mode = dark ? 'dark' : 'light';
+          root.style.colorScheme = dark ? 'dark' : 'light';
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', dark ? '#12100d' : '#f3ebdd');
+          var base = '%BASE_URL%';
+          var path = location.pathname.replace(/\/+$/, '') || '/';
+          var home = path === (base.replace(/\/+$/, '') || '/');
+          if (home && window.matchMedia('(max-width: 899px)').matches) {
+            var link = document.createElement('link');
+            link.rel = 'preload';
+            link.as = 'image';
+            link.type = 'image/webp';
+            link.href = base + 'showcase/poster.webp';
+            link.setAttribute('fetchpriority', 'high');
+            document.head.appendChild(link);
+          }
+        } catch (error) {}
+      })();
+    </script>
     <meta property="og:site_name" content="张栋栋 · 读片报告" />
     <meta property="og:title" content="张栋栋 · 让模型，在真实系统里跑起来" />
     <meta
       property="og:description"
-      content="从一张切片，到一条产线：医学影像 AI、推理服务、Agent / 规则引擎、MES 与低代码交付。"
+      content="从一张切片，到一条产线：AI 医疗产品、医学影像 AI、推理服务、Agent / 规则引擎、MES 与低代码交付。"
     />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="%BASE_URL%showcase/og-cover.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="张栋栋 · 全栈开发 / AI 应用" />
+    <meta name="twitter:title" content="张栋栋 · FDE / 全栈开发" />
     <meta
       name="twitter:description"
-      content="让模型，在真实系统里跑起来。7 项工程作品与 30 篇 Agent 知识文档。"
+      content="让模型，在真实系统里跑起来。7 项工程作品、3 条上线产品线与 40 篇 Agent / FDE 知识文档。"
     />
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
     <link rel="alternate" type="application/rss+xml" title="张栋栋 · RSS" href="%BASE_URL%rss.xml" />
-    <link rel="preload" as="image" href="%BASE_URL%showcase/poster.jpg" fetchpriority="high" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "Person",
         "name": "张栋栋",
         "alternateName": "北省",
-        "jobTitle": "全栈开发工程师 · AI 应用",
+        "jobTitle": "FDE / 全栈开发工程师",
         "alumniOf": {
           "@type": "CollegeOrUniversity",
           "name": "湖北医药学院"
@@ -45,7 +70,8 @@
           "医学影像分割",
           "MES",
           "低代码平台",
-          "RPA"
+          "RPA",
+          "FDE 交付"
         ],
         "url": "https://beishengi.github.io/Blog/",
         "sameAs": ["https://github.com/beishengI"]

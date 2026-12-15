@@ -116,6 +116,11 @@ export interface TimelineItem {
   org: string;
   body: string;
   tags?: string[];
+  /** 企业 / 学校标识；有值时在机构名左侧显示 */
+  logo?: string;
+  logoAlt?: string;
+  /** 领域标签：显示在机构名旁 */
+  industry?: string;
 }
 
 export const timeline: TimelineItem[] = [
@@ -127,11 +132,14 @@ export const timeline: TimelineItem[] = [
     tags: ['医学影像', '机器学习', 'Web 开发'],
   },
   {
-    period: '2026.06 – 至今',
+    period: '2026.06 – 2026.11',
     title: '全栈开发工程师（实习）',
     org: '武汉引力云科技有限公司',
-    body: '独立负责 MES 与出租车运营平台的需求、架构、全栈开发、数据迁移、测试与部署运维。',
-    tags: ['MES', '低代码', '迁移'],
+    body: '独立负责出租车运营平台重构迁移；作为 MES 项目组核心开发，负责工单全生命周期、追溯与 PLC 采集；覆盖需求、架构、开发、迁移与上线运维。',
+    tags: ['低代码平台', '数据迁移', 'MES'],
+    logo: '/brand/yinliyun-mark.png',
+    logoAlt: '武汉引力云科技 logo',
+    industry: '智能制造 · 企业软件',
   },
   {
     period: '2026.06 – 2026.09',
@@ -141,11 +149,21 @@ export const timeline: TimelineItem[] = [
     tags: ['92 表', '零丢失', '三重对账'],
   },
   {
-    period: '2026.07 – 至今',
-    title: 'MES 生产制造执行系统',
-    org: '某制造企业',
-    body: '9 Tab 表单引擎 + 四类扩展；工单-工序-检验多状态机、一单一码、14 类追溯节点。',
-    tags: ['状态机', '追溯', '全栈'],
+    period: '2026.07 – 2026.11',
+    title: '重庆超力追溯 MES',
+    org: '重庆超力电器 · 渝北工厂',
+    body: '电动压缩机总成装配线 MES：67 项功能、65 张 mes_* 业务表、18 工位 19 道工序；以 SN 为主码串起工单、报工、质量、仓储与 PLC 采集。',
+    tags: ['SN 追溯', 'PLC 采集', '67 项功能'],
+  },
+  {
+    period: '2026.11 – 至今',
+    title: 'AI 产品工程师（实习）',
+    org: '福鑫数科（武汉）人工智能有限公司',
+    body: '「AI + 医疗」方向：参与某市中医院三条已上线产品线——生成式电子病历、病历内涵质控、智能预问诊的需求调研、PRD、测试验收与现场上线。',
+    tags: ['AI + 医疗', '生成式电子病历', '病历内涵质控', '智能预问诊'],
+    logo: '/brand/fusionai-mark.png',
+    logoAlt: '福鑫数科 FusionAi logo',
+    industry: 'AI + 医疗',
   },
   {
     period: '2026',
@@ -223,7 +241,7 @@ export const film: FilmMeta = {
   title: '一份报告的旅行',
   subtitle: "A REPORT'S JOURNEY / 1:15 / 中英硬字幕",
   src: '/showcase/report-journey-75s.mp4',
-  poster: '/showcase/poster.jpg',
+  poster: '/showcase/poster.webp',
   transcript: '/showcase/transcript.md',
   duration: '1:15',
   available: true,

@@ -60,7 +60,11 @@ const NAV = [
   { no: '05', label: '关于', href: '/about' },
 ];
 
-const POST_TITLES = [
+/*
+ * 篇目与筛选期望优先从 src/data/posts.ts 推导（见 loadPostsData）：
+ * 新增一篇文章不需要改本文件，下面的字面量只在数据加载失败时兜底。
+ */
+const FALLBACK_POST_TITLES = [
   '合同预审智能体:Dify 抽取 + 纯规则判定的确定性设计',
   '从 PHP 单体到低代码平台:出租车公司系统的迁移实战',
   '用 U-Net 做肺部 CT 图像分割：从数据到部署',
@@ -69,6 +73,50 @@ const POST_TITLES = [
   '把模型做成 API：FastAPI + ONNX 推理服务',
   '大四实习笔记：医院影像科的 AI 落地观察',
 ];
+
+let POST_TITLES = FALLBACK_POST_TITLES;
+let POSTS = [];
+
+/** 与 ArticleList 的筛选口径保持一致 */
+function filterPosts(route) {
+  if (!POSTS.length) return null;
+  const param = name => {
+    const match = route.path.match(new RegExp('[?&]' + name + '=([^&]+)'));
+    return match ? decodeURIComponent(match[1]) : '';
+  };
+  const cat = param('cat');
+  const q = param('q').toLowerCase();
+  let base = POSTS;
+  if (cat) base = base.filter(post => post.category === cat);
+  if (q) {
+    base = base.filter(post => {
+      const haystack = (post.title + ' ' + post.excerpt + ' ' + post.category + ' ' + post.tags.join(' ') + ' ' + post.content).toLowerCase();
+      return haystack.indexOf(q) >= 0;
+    });
+  }
+  return base;
+}
+
+function expectedFilterCount(route) {
+  const filtered = filterPosts(route);
+  return filtered === null ? route.expectFilterCount : filtered.length;
+}
+
+async function loadPostsData() {
+  const esbuild = require('esbuild');
+  const result = await esbuild.build({
+    entryPoints: [path.join(ROOT, 'src/data/posts.ts')],
+    bundle: true,
+    format: 'cjs',
+    platform: 'node',
+    write: false,
+    logLevel: 'silent',
+  });
+  fs.mkdirSync(OUT, { recursive: true });
+  const file = path.join(OUT, 'posts-data.cjs');
+  fs.writeFileSync(file, result.outputFiles[0].text);
+  return require(file).posts || [];
+}
 
 const ARTICLE_PATH = '/posts/contract-preaudit-agent';
 const ARTICLE_H2 = ['痛点', '三层架构', '规则体系', '防幻觉', '工程化', '用对抗测试换质量'];
@@ -87,8 +135,8 @@ const ROUTES = [
   { slug: 'resume', path: '/resume', h1: '张栋栋', current: 4 },
   { slug: 'archive', path: '/archive', h1: '按时间翻卷', current: null, mobileCurrent: '归档', currentNote: '不在 00–05 导航内：桌面无 aria-current（符合预期）；移动端 current 应显示「归档」' },
   { slug: 'tags', path: '/tags', h1: '标签不是分类，是线索', current: null, mobileCurrent: '标签', currentNote: '不在 00–05 导航内：桌面无 aria-current（符合预期）；移动端 current 应显示「标签」' },
-  { slug: 'posts-cat', path: '/posts?cat=工程', current: 2, content: 'posts', subset: true, expectFilterCount: 3 },
-  { slug: 'posts-q', path: '/posts?q=规则', current: 2, content: 'posts', subset: true, expectFilterCount: 1 },
+  { slug: 'posts-cat', path: '/posts?cat=工程', current: 2, content: 'posts', subset: true },
+  { slug: 'posts-q', path: '/posts?q=规则', current: 2, content: 'posts', subset: true },
   { slug: 'tags-agent', path: '/tags/Agent', current: null, mobileCurrent: '标签', extra: true, currentNote: '不在 00–05 导航内：桌面无 aria-current（符合预期）；移动端 current 应显示「标签」' },
   { slug: 'admin', path: '/admin', current: null, mobileCurrent: '管理', extra: true, currentNote: '不在 00–05 导航内：桌面无 aria-current（符合预期）；移动端 current 应显示「管理」' },
 ];
@@ -760,15 +808,16 @@ function auditContent(state, route, snap) {
     const statusMatch = (snap.filterStatus || '').match(/筛选结果\s*(\d+)\s*篇/);
     const statusCount = statusMatch ? Number(statusMatch[1]) : null;
     if (route.subset) {
+      const expect = expectedFilterCount(route);
       const countOk = found.length >= 1 && found.length < POST_TITLES.length;
-      const expectOk = route.expectFilterCount === undefined ? true : found.length === route.expectFilterCount;
+      const expectOk = expect === undefined ? true : found.length === expect;
       const statusOk = statusCount === null || statusCount === found.length;
       push(state, 'content:posts-filtered', countOk && expectOk && statusOk ? 'pass' : 'fail',
-        '筛选结果 ' + found.length + ' 篇（期望 ' + (route.expectFilterCount === undefined ? '1..6' : route.expectFilterCount) + '）；状态文案「' + (snap.filterStatus || '') + '」', {});
+        '筛选结果 ' + found.length + ' 篇（期望 ' + (expect === undefined ? '1..' + (POST_TITLES.length - 1) : expect) + '）；状态文案「' + (snap.filterStatus || '') + '」', {});
     } else if (found.length === POST_TITLES.length) {
-      push(state, 'content:posts-7-titles', 'pass', '7/7 标题存在；文章链接 ' + snap.articleLinks.length + ' 个', {});
+      push(state, 'content:posts-7-titles', 'pass', POST_TITLES.length + '/' + POST_TITLES.length + ' 标题存在；文章链接 ' + snap.articleLinks.length + ' 个', {});
     } else {
-      push(state, 'content:posts-7-titles', 'wip', '标题 ' + found.length + '/7；缺：' + missing.slice(0, 4).join(' / '), {});
+      push(state, 'content:posts-7-titles', 'wip', '标题 ' + found.length + '/' + POST_TITLES.length + '；缺：' + missing.slice(0, 4).join(' / '), {});
     }
   }
   if (route.content === 'article') {
@@ -1342,6 +1391,13 @@ function printSummary() {
 (async function main() {
   deepDir(OUT);
   cleanOldShots();
+  try {
+    POSTS = await loadPostsData();
+    POST_TITLES = POSTS.map(post => post.title);
+    console.log('[qa-editorial] posts.ts 推导：' + POSTS.length + ' 篇；cat=工程 期望 ' + expectedFilterCount(ROUTES.find(r => r.slug === 'posts-cat')) + '；q=规则 期望 ' + expectedFilterCount(ROUTES.find(r => r.slug === 'posts-q')));
+  } catch (e) {
+    console.log('[qa-editorial] 篇目改用兜底清单（' + String((e && e.message) || e) + '）');
+  }
   console.log('[qa-editorial] BASE=' + BASE + ' strict=' + STRICT + ' headless=' + HEADLESS);
   let browser = null;
   try {

@@ -1,8 +1,9 @@
 # LLM_Wiki — AI 上下文文件（Context Files）编写指南
 
-> 定位：本 Wiki 汇总"如何为 AI 编码 Agent 编写高质量项目上下文文件（`AGENTS.md` / `CLAUDE.md` / `CLAUDE.local.md`）"的**官方规范、大厂实践与高流量技术文章**，并沉淀为本项目（contract_pre_agent）的落地约定。
+> 定位：本 Wiki 汇总"如何为 AI 编码 Agent 编写高质量项目上下文文件（`AGENTS.md` / `CLAUDE.md` / `CLAUDE.local.md`）"的**官方规范、大厂实践与高流量技术文章**，并给出可移植到任意项目的通用落地约定。
 >
-> 版本：v1.0 ｜ 最后更新：2026-08-03 ｜ 维护者：AI Agent（每次任务结束时同步更新 CODE_WIKI.md）
+> 标签：`domain:context` ｜ `audience:agent,developer,fde-junior` ｜ `phase:build` ｜ `type:concept,template`
+> 版本:v1.1 ｜ 资料截至 2026-08 ｜ 来源:Anthropic / OpenAI / GitHub 官方文档与开放标准,详见 §12 参考来源
 
 ---
 
@@ -18,9 +19,10 @@
 8. [大厂实践案例](#8-大厂实践案例)
 9. [反模式与常见误区](#9-反模式与常见误区)
 10. [推荐模板](#10-推荐模板)
-11. [本项目落地约定](#11-本项目落地约定)
+11. [通用落地约定](#11-通用落地约定)
 12. [参考来源](#12-参考来源)
 13. [维护日志](#13-维护日志)
+14. [为 Agent 生成的可执行框架](#14-为-agent-生成的可执行框架)
 
 ---
 
@@ -354,33 +356,33 @@ async function get(x) { return await api.get('/users/' + x).data; }
 
 ---
 
-## 11. 本项目落地约定
+## 11. 通用落地约定
 
-> 适用范围：`D:\contract_pre_agent` 下的所有后续 AI 辅助开发任务。
+> 适用范围：任意使用 AI 编码 Agent 的项目。本节只写通用做法，不含任何特定项目的路径或文件名。
 
 ### 11.1 文档分工
 
-| 文件 | 定位 | 更新频率 |
+| 文件角色 | 定位 | 更新频率 |
 |---|---|---|
-| `CODE_WIKI.md` | 项目事实 Wiki（架构、模块、流程、约定、任务记录） | **每次任务必须更新**（任务记录 + 相关章节） |
+| 项目事实 Wiki（文件名由项目自定，如 `PROJECT_WIKI.md`） | 架构、模块、流程、约定、任务记录 | 任务结束时更新（事实变化即更新） |
 | `LLM_Wiki.md` | AI 上下文文件编写方法论（本文档） | 有新的权威资料/实践时更新 |
-| 项目记忆（TRAE memory project_memory.md） | 跨会话硬约束与约定 | 每次任务结束时同步 |
+| 项目级记忆文件 | 跨会话硬约束与约定 | 约定变化时同步 |
 
 ### 11.2 强制约定（对每一次任务）
 
-1. **任务结束必须更新 `D:\contract_pre_agent\CODE_WIKI.md`**：
-   - 在"WIKI 维护约定与日志"章节追加一条任务记录（日期、任务、改动文件、关键结论）；
+1. **任务结束时更新项目事实 Wiki**：
+   - 在"维护约定与日志"章节追加一条任务记录（日期、任务、改动文件、关键结论）；
    - 若任务涉及架构/模块/接口变化，同步更新对应章节。
-2. **编写/修改 AGENTS.md、CLAUDE.md、CLAUDE.local.md 前，先阅读本 Wiki（LLM_Wiki.md）**，遵循六大核心领域、边界三级分类与"<200 行/少而准"原则。
-3. **充分利用已有技能与 MCP**：
-   - 技能（Skills）：superpowers 系列（brainstorming / writing-plans / TDD / subagent 等）、frontend-design、webapp-testing、kill-ai-slop 等按任务场景调用；
-   - MCP：Context7（查官方文档版本化资料）、Chrome DevTools（浏览器调试）等；
-   - 需要联网获取最新规范时，优先 WebSearch/WebFetch 官方与权威来源并记录到本文档。
+2. **编写/修改 `AGENTS.md`、`CLAUDE.md`、`CLAUDE.local.md` 前，先阅读本 Wiki**，遵循六大核心领域、边界三级分类与"<200 行/少而准"原则。
+3. **充分利用已有技能与工具**：
+   - 技能（Skills）：按任务场景选择，优先官方或项目内已验证的技能；
+   - 工具：按项目实际接入情况选择，不预设固定清单；
+   - 需要联网获取最新规范时，优先 WebSearch/WebFetch 官方与权威来源，并记录检索日期。
 4. **敏感信息**（密钥、API Key、本地账号）只允许进 `CLAUDE.local.md` 或环境文件，禁止进共享的 `AGENTS.md`/`CLAUDE.md`。
 
 ### 11.3 后续任务建议动作
 
-- 新仓库/新模块开工：先按第 4 节六大领域生成 `AGENTS.md`（或 `CLAUDE.md`），并同步 CODE_WIKI.md。
+- 新仓库/新模块开工：先按第 4 节六大领域生成 `AGENTS.md`（或 `CLAUDE.md`），并同步项目事实 Wiki。
 - AI 犯错被纠正 ≥2 次：把该规则补进上下文文件（Anthropic "when to add" 准则）。
 
 ---
@@ -414,3 +416,36 @@ async function get(x) { return await api.get('/users/' + x).data; }
 | 日期 | 版本 | 内容 |
 |---|---|---|
 | 2026-08-03 | v1.0 | 创建。汇总 Anthropic / OpenAI / GitHub / agents.md / Agent Skills 官方规范与高流量文章，形成六大核心领域、写作原则、边界三级分类、模板与项目落地约定 |
+| 2026-12-14 | v1.1 | 结构补齐 + 去污染：剥离外部项目路径与专属文件名，§11 改为通用落地约定；补齐来源字段与标签；新增 §14 可执行框架。依据：P2-A 体检报告 ISS-04/05 |
+
+---
+
+## 14. 为 Agent 生成的可执行框架
+
+### 14.1 输入契约
+
+```text
+required:
+  project_facts: 仓库结构 / 技术栈 / 常用命令 / 测试方式
+  audience: 谁来读这份上下文文件（人 / Agent / 两者）
+optional:
+  constraints: 不可违背的硬约束
+  local_sensitive: 只能放本地的敏感配置
+```
+
+### 14.2 输出契约
+
+```text
+1. AGENTS.md 或 CLAUDE.md 草稿: 按 §4 六大领域组织,带目录
+2. 边界三级分类: 必须做 / 需确认 / 禁止做
+3. 本地文件清单: 哪些内容必须移到 CLAUDE.local.md
+4. 自检项: 行数是否超限、是否有重复或冲突规则
+```
+
+### 14.3 判定阈值
+
+| 检查项 | 通过条件 |
+|---|---|
+| 行数 | 遵循项目约定（本库建议 <200 行，少而准） |
+| 可执行性 | 每条指令可被 Agent 判断为"做 / 不做" |
+| 敏感信息 | 共享文件中零密钥、零本地账号 |

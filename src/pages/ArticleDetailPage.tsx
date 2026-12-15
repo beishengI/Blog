@@ -1,3 +1,4 @@
+import '../styles/design/article-editorial.css';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { usePosts } from '../context/PostsContext';
@@ -126,6 +127,7 @@ export default function ArticleDetailPage() {
     keywords: seoKeywords,
     image: post?.cover,
     type: 'article',
+    noindex: !post,
     jsonLd,
   });
 

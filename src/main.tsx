@@ -5,13 +5,18 @@ import App from './App';
 import ErrorBoundary from './components/ErrorBoundary';
 import { ConfigProvider } from './context/ConfigContext';
 import { PostsProvider } from './context/PostsContext';
+import { primeVolumeStudy } from './showcase/volume-meta';
+import { isHomeRoute, primeHomeAssets } from './utils/home-preload';
 import './styles/globals.css';
 import './styles/design/tokens.css';
 import './styles/design/report.css';
 import './styles/design/editorial.css';
-import './styles/design/posts-editorial.css';
-import './styles/design/article-editorial.css';
 import './styles/design/interactive.css';
+import './styles/design/a11y.css';
+
+// 只有首页需要主视觉资产：避开文章 / 知识库路由白下体切片与海报
+primeHomeAssets();
+if (isHomeRoute()) primeVolumeStudy();
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

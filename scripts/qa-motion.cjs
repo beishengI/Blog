@@ -9,6 +9,8 @@ const path = require('node:path');
   page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
   page.on('pageerror', error => errors.push(String(error)));
   await page.goto('http://127.0.0.1:5173/', { waitUntil: 'networkidle' });
+  await page.getByRole('tab', { name: /P-00/ }).click();
+  await page.waitForSelector('.lightbox');
   await page.waitForTimeout(1200);
   await page.hover('.lightbox');
   await page.waitForTimeout(300);

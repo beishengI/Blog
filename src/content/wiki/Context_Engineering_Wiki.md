@@ -4,7 +4,8 @@
 >
 > 定位:本 Wiki 与 [Context_Rot_Wiki.md](Context_Rot_Wiki.md)(上下文腐烂)、[LLM_Wiki.md](LLM_Wiki.md)(上下文文件)、[LLM_Skills_Wiki.md](LLM_Skills_Wiki.md)(Agent Skills)共同构成"Agent 上下文知识体系"。
 >
-> 版本:v1.0 ｜ 资料截至 2026-08 ｜ 核心来源:Anthropic 工程博客(原文)、Agent Harness Engineering 综述、社区高浏览量文章
+> 标签：`domain:context` ｜ `audience:agent,developer,fde-senior` ｜ `phase:build,operate` ｜ `type:concept,howto`
+> 版本:v1.1 ｜ 资料截至 2026-08 ｜ 来源:Anthropic 工程博客(原文)、Agent Harness Engineering 综述、社区高浏览量文章
 
 ---
 
@@ -20,6 +21,7 @@
 8. [工程落地清单与模板](#8-工程落地清单与模板)
 9. [评估与治理](#9-评估与治理)
 10. [参考来源](#10-参考来源)
+11. [为 Agent 生成的可执行框架](#11-为-agent-生成的可执行框架)
 
 ---
 
@@ -301,6 +303,46 @@ Execution(执行环境) → Tooling(工具接口) → Context(上下文记忆) �
 - [博客园 — AI Agent 为什么从提示词工程走向上下文工程](https://www.cnblogs.com/hibpm/p/22300438)
 - [CSDN — 万字长文:深入解析"上下文工程"](https://blog.csdn.net/universsky2015/article/details/153872137)
 - 微信文章《AI Agent 工具介绍与实践 —— 分享会讲义》:三阶段框架、ETCLOVG、五上下文管理策略
+
+---
+
+## 11. 为 Agent 生成的可执行框架
+
+### 11.1 输入契约
+
+```text
+required:
+  task: 一句话描述要完成的上下文工程任务
+  context_inventory: 当前上下文里有什么（文件/工具/历史/用户偏好）
+  constraint: 硬约束（token 上限、合规要求、不可丢弃的信息）
+optional:
+  failure_signal: 已观察到的症状（如"长任务到后半段开始忘规则"）
+```
+
+### 11.2 输出契约
+
+```text
+1. 上下文分层清单: [常驻层 / 按需检索层 / 暂存层] × 每项内容与保留理由
+2. 三项动作: 加入什么 / 移走什么 / 压缩什么（每条给出判据）
+3. 检索触发条件: 什么信号出现时才去检索,避免无脑塞满
+4. 验证方法: 压缩后能否复现压缩前的关键决策（是/否 + 证据）
+```
+
+### 11.3 判定阈值
+
+| 检查项 | 通过条件 |
+|---|---|
+| 常驻层体积 | 小于项目约定的 token 上限（数值由项目 golden set 基线确定,待确认） |
+| 决策保真 | 压缩后关键决策可复现 |
+| 违规项 | 上下文中无过期规则、无重复规则、无相互冲突规则 |
+
+> 与 [Context_Rot_Wiki.md](Context_Rot_Wiki.md) 的分工:本文给"怎么搭",那篇给"烂了怎么诊断"。
+
+### 变更记录
+
+| 版本 | 日期 | 类型 | 变更摘要 | 来源 | 影响章节 |
+|---|---|---|---|---|---|
+| v1.1 | 2026-12-14 | 结构补齐 | 新增 §11 可执行框架、4 维标签、版本字段细化 | P2-A 体检报告 ISS-05 | 头部、目录、§11 |
 
 ---
 

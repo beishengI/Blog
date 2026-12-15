@@ -80,6 +80,12 @@ def main() -> None:
     final.save(OUT / "portrait-halftone.webp", "WEBP", quality=88, method=6)
     final.save(OUT / "portrait-halftone.jpg", "JPEG", quality=86, optimize=True, progressive=True)
 
+    # 响应式变体：页面里最宽 280px，按 DPR 1–3 给 160/320/480/640
+    for width in (160, 320, 480, 640):
+        height = round(final.height * width / final.width)
+        variant = final.resize((width, height), Image.Resampling.LANCZOS)
+        variant.save(OUT / f"portrait-halftone-{width}.webp", "WEBP", quality=86, method=6)
+
     # Small header avatar: same halftone, 4:5, light enough for the sticky header.
     avatar = final.resize((120, 150), Image.Resampling.LANCZOS)
     avatar.save(OUT / "portrait-avatar.webp", "WEBP", quality=86, method=6)
